@@ -45,7 +45,7 @@ Vibe has no native memory system; durable learnings ride
 [gitlore](https://github.com/ddaanet/gitlore), which publishes memory
 through git and installs natively under Vibe, its `scripts/vibe/install.sh`
 run in each repository that uses it, since it also wires that repository's
-`AGENTS.md` memory-store block and hooks (see its own README). The
+`AGENTS.md` memory-store block (see its own README). The
 boundaries write durable facts through `gitlore:memory-writing`, and when the
 repo's `gitlore-memory` submodule is dirty, the boundary's memory directive
 sends the agent to `gitlore:commit`, which shows you a summary and commits on

@@ -249,13 +249,13 @@ the fix; a hook blocking Read/Bash/Grep between the skill's invocation and
 the checkpoint was not built, and is the next escalation if wording proves
 insufficient, not further wording tweaks.
 
-Memory writes are the one call that precedes the checkpoint; under Vibe,
-`gitlore:memory-writing` and the reads and writes it directs. They are the
+Memory work is the one step that precedes the checkpoint (under Vibe,
+through `gitlore:memory-writing`). It is the
 step before the deciding one, the skill's first,
-and nothing in them waits on
+and nothing in it waits on
 a decision — how memory is written is gitlore's rule in every mode, so the
-commit answer does not set their tense. They still precede the checkpoint
-call, whose memory directive keys on a dirty submodule. Nothing else is
+commit answer does not set its tense. It still precedes the checkpoint
+call, whose memory directive keys on a dirty submodule. Nothing outside that memory work is
 read, not even the plugin's own files: a reference file both skills read on
 every call is rejected (see
 [rejected alternatives](rejected-alternatives.md)). The task and todo

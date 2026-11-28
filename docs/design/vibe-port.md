@@ -60,12 +60,11 @@ The consequences, kept together so the shape reads in one place:
   `plugin.json` carries the `extensions."ai.mistral.vibe"` block), so
   `gitlore:memory-writing` and `gitlore:commit` exist
   under those names, `{plugin namespace}:{frontmatter name}` (`_native.py`,
-  verified in the 3.0.1 source). The memory seam is therefore the Claude
-  one: Step 1 of the two boundary skills writes durable facts through
-  `gitlore:memory-writing`, which with the reads and writes it directs
-  makes the only tool calls before the checkpoint, and the memory directive
-  is the Claude text, sending
-  the agent to `gitlore:commit`. Under with-commit the commit act names the
+  verified in the 3.0.1 source). The memory directive is therefore the
+  Claude text, sending the agent to `gitlore:commit`. Step 1 of the two
+  boundary skills differs from Claude's, which writes auto-memory directly:
+  it writes durable facts through `gitlore:memory-writing`, is the only work
+  before the checkpoint, and commits nothing. Under with-commit the commit act names the
   memory gitlink `gitlore:commit` staged, so the parent commit carries the
   pointer. A mounted `gitlore-memory` submodule is taken to mean the repo
   uses gitlore: the checkpoint does not detect a Vibe install without it.
