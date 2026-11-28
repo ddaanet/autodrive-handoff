@@ -19,14 +19,10 @@ the command for the user to type.
 
 ### Step 1: Write durable learnings to memory
 
-If durable learnings surfaced this session and a memory store is mounted,
-write each one now as a file in the store, following the conventions of the
-store's own `MEMORY.md`; gitlore's skills are not available under Vibe, and
-the checkpoint reports the store's uncommitted state afterwards. The store is
-the `gitlore-memory` submodule, at the `path` `.gitmodules` gives (usually
-`memory/`). When no store is mounted, skip silently. Skip if nothing durable
-surfaced — do not force. Reading `.gitmodules` for the store's path, reading the store's `MEMORY.md`
-and writing the facts are the only tool calls allowed before `checkpoint.py`.
+If durable learnings surfaced this session, write them now through the
+`gitlore:memory-writing` skill. Skip if nothing durable surfaced, or if the
+repo mounts no memory store — do not force. That skill and the writes it
+directs are the only tool calls allowed before `checkpoint.py`.
 
 ### Step 2: Decide, then checkpoint
 
@@ -159,7 +155,9 @@ A `root` error means nothing was written: the cwd was not a project root —
 run the call again from the project root.
 
 The last part is always the closing line. Vibe runs no transition for you:
-end the reply on that one line. It names `/clear` and then `/rename <title>`,
+end the reply on that one line. A part above it that ends the turn on a
+question puts the closing line in the reply after the answer, not in that
+one. It names `/clear` and then `/rename <title>`,
 in that order, which titles the fresh session, the one the frame is for
 (Vibe's `/clear` starts a new conversation, and `/rename` titles whichever
 session is current).

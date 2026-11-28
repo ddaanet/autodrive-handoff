@@ -52,9 +52,8 @@ def memory_directive(root: str) -> str:
     """Return the gitlore memory directive, or "" when nothing is owed.
 
     Owed when the `gitlore-memory` submodule is materialized and its worktree is
-    dirty. The text names the dirty paths and says they stay uncommitted:
-    gitlore has no Vibe install, so the commit is left to a session that has it.
-    It is the same under both commit modes.
+    dirty. The text names the dirty paths and points at the `gitlore:commit`
+    skill, which owns the commit; it is the same under both commit modes.
     """
     mempath = _resolve_submodule_path(root)
     if not mempath:
@@ -77,10 +76,8 @@ def memory_directive(root: str) -> str:
         "",
         status,
         "",
-        "Vibe has no gitlore:commit skill, so these stay uncommitted. Report to the "
-        "user that the memory changes above are left for a session that has "
-        "gitlore (a Claude Code session) to commit, then go on with the parts "
-        "below.",
+        "Commit them through the gitlore:commit skill: invoke it before drafting a "
+        "summary, and follow it.",
     )
 
 
@@ -90,14 +87,13 @@ def commit_directive(*, memory: bool = False) -> str:
     Names no git verb for the commit itself: the request may call for an amend
     or a fresh commit, and the checkpoint does not know which. Names the two
     files because nothing has staged what this call did to them. With `memory`
-    owed, the act leaves the memory pointer out of the commit and names it as
-    left out: nothing staged it.
+    owed, the act also names the memory gitlink that `gitlore:commit` staged.
     """
     if memory:
         sentence = (
             "Once everything above is done, make the commit the request called for, "
-            "including any change to `TASK.md` and `TODO.md`, but leave the memory "
-            "pointer out of it and say in your reply that it is left out."
+            "including any change to `TASK.md` and `TODO.md` and the memory gitlink "
+            "`gitlore:commit` staged."
         )
     else:
         sentence = (
@@ -133,7 +129,9 @@ def closing_directive(skill: str, title: str = "") -> str:
     `/clear` starts a new conversation, and `/rename` titles whichever is
     current). The lead "Once everything above is done" anchors it, as it does
     the commit act, so the line is not appended to a reply still asking for the
-    memory directive's approval.
+    memory directive's approval: with no hold under Vibe, that anchor is what
+    keeps the user from being shown the command before the memory commit is
+    approved and made.
     """
     if skill not in ("handoff", "precompact"):
         raise ValueError(skill)

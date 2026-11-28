@@ -111,8 +111,10 @@ def compose_directives(
     Print order: the memory directive ("" when the gitlore store is absent
     or clean, and omitted), then the todo boundary/SDD nudge ("" with no live
     ledger, and omitted), then the commit act (present only under
-    "with-commit", leaving the memory gitlink out when memory is owed), then
-    the closing line — always last; under handoff it carries the title.
+    "with-commit", naming the memory gitlink when memory is owed), then the
+    closing line — always last; under handoff it carries the title. Nothing
+    holds under Vibe: the memory approval ends a turn, and the anchored commit
+    act and closing line wait for it.
     """
     memory = lib.memory_directive(str(root))
     nudge = (

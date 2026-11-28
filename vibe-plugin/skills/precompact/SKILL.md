@@ -14,14 +14,10 @@ put what matters on disk before it runs. Under Vibe nothing can run
 
 ### Step 1: Write durable learnings to memory
 
-If durable learnings surfaced this session and a memory store is mounted,
-write each one now as a file in the store, following the conventions of the
-store's own `MEMORY.md`; gitlore's skills are not available under Vibe, and
-the checkpoint reports the store's uncommitted state afterwards. The store is
-the `gitlore-memory` submodule, at the `path` `.gitmodules` gives (usually
-`memory/`). When no store is mounted, skip silently. Skip if nothing durable
-surfaced — do not force. Reading `.gitmodules` for the store's path, reading the store's `MEMORY.md`
-and writing the facts are the only tool calls allowed before `checkpoint.py`.
+If durable learnings surfaced this session, write them now through the
+`gitlore:memory-writing` skill. Skip if nothing durable surfaced, or if the
+repo mounts no memory store — do not force. That skill and the writes it
+directs are the only tool calls allowed before `checkpoint.py`.
 
 ### Step 2: Decide, then checkpoint
 
@@ -146,7 +142,8 @@ run the call again from the project root.
 
 The last part is always the closing line. Vibe runs no transition for you:
 end the reply on that line, so the user reads the `/compact` line to paste —
-and pastes it.
+and pastes it. A part above it that ends the turn on a question puts the
+closing line in the reply after the answer, not in that one.
 
 The normal case — nothing durable, clean memory, no commit — is one
 checkpoint call, and its output is one part, naming the line to end on.

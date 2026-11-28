@@ -27,8 +27,8 @@ The consequences, kept together so the shape reads in one place:
   user instead of announcing an armed transition, and the skills' anti-pattern
   "never print the command for the user to run" inverts into its instruction.
   The skill bodies carry the inversion; the checkpoint names Vibe's
-  surface only in the closing line, the rename part (autoname's: the decided
-  title, a line saying nothing here can type `/rename`, then the command) and the memory directive (no `gitlore:commit` here). Under
+  surface only in the closing line and the rename part (autoname's: the decided
+  title, a line saying nothing here can type `/rename`, then the command). Under
   `handoff` the title rides the closing line itself, `/clear` then
   `/rename <title>` in the order typed, because `/rename` titles the current
   session and a part printed above the `/clear` would be typed first.
@@ -46,25 +46,27 @@ The consequences, kept together so the shape reads in one place:
   There is no competing take to lock against and nothing to arm; a call's
   root is the cwd, guarded by a run-from-the-project-root check inside the
   checkpoint. A direct edit to `TASK.md`/`TODO.md` is a plain file write, as
-  under Claude those files always were (NFR1).
-- **Memory rides gitlore alone.** Vibe has no `gitlore:commit` skill; the seam needs gitlore discoverable under Vibe.
-  Vibe discovers plugins only from `~/.vibe/plugins/` and `.vibe/plugins/`,
-  so gitlore (a Claude-format plugin, user-scope for Claude Code) sits
-  outside that surface, and the port makes no move to pull it in: bridging
-  through a symlink into Claude Code's plugin cache was ruled out (see
-  `rejected-alternatives.md`), and gitlore shipping natively is its own
-  repo's work. The memory directive therefore does not send the agent to
-  `gitlore:commit`: it prints the dirty status, tells the agent to report
-  the memory as uncommitted to the user, left for a session that has gitlore.
-  Step 1 of the two boundary skills therefore writes a durable fact as a plain
-  file in the mounted store (the `gitlore-memory` submodule, at its
-  `.gitmodules` path), by the store's own `MEMORY.md` conventions, with no
-  gitlore skill in the path; the directive then reports it. Reading `.gitmodules` for that path, reading the
-  store's `MEMORY.md` and writing the facts are the only tool calls before
-  the checkpoint. The with-commit act leaves the memory pointer out of the commit and says so
-  in the reply. The adapter would expose gitlore's skill as
-  `{plugin namespace}:{frontmatter name}` (`_native.py`, verified in the
-  3.0.1 source); the port does not rely on it.
+  under Claude those files always were (NFR1). The hold has nothing to guard:
+  under Claude it keeps commands that fire at the turn's end from running over
+  a pending memory approval, and under Vibe nothing fires at the turn's end.
+  What is left is the order the user is shown things, and the printed order
+  settles it: the memory directive first, the commit act and the closing line
+  after it, each opening "Once everything above is done". `gitlore:commit`
+  ends its turn on the summary, so the `/clear` or `/compact` line reaches
+  the user only in the reply after the approval, once the memory commit (and
+  any commit the ask implies) is made.
+- **Memory rides gitlore.** gitlore installs natively under Vibe (from
+  0.14.0, at `~/.vibe/plugins/gitlore`, a Claude-format tree Vibe's foreign
+  adapter loads), so `gitlore:memory-writing` and `gitlore:commit` exist
+  under those names, `{plugin namespace}:{frontmatter name}` (`_native.py`,
+  verified in the 3.0.1 source). The memory seam is therefore the Claude
+  one: Step 1 of the two boundary skills writes durable facts through
+  `gitlore:memory-writing`, which with its writes is the only tool call
+  before the checkpoint, and the memory directive is the Claude text, sending
+  the agent to `gitlore:commit`. Under with-commit the commit act names the
+  memory gitlink `gitlore:commit` staged, so the parent commit carries the
+  pointer. A mounted `gitlore-memory` submodule is taken to mean the repo
+  uses gitlore: the checkpoint does not detect a Vibe install without it.
 
 ## Where the copies live
 
@@ -113,4 +115,8 @@ by `_typescript_identifier` in `_native.py`, was read from the 3.0.1 source and
 not exercised live) — it needs the installed state, which is the user's
 environment, and a headless probe. A symlink of the Claude cache into
 `~/.vibe/plugins/` was probed live on 2026-11-23 (all six `gitlore:*`
-skills surfaced under exact names) and then removed as ruled out.
+skills surfaced under exact names) and then removed as ruled out. gitlore
+0.14.0's native install was checked on 2026-11-28 by its tree alone: manifest
+name `gitlore`, and `commit` and `memory-writing` as the two skills'
+frontmatter names; a Vibe session invoking them through a boundary has not
+been run live.

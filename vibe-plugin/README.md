@@ -43,17 +43,13 @@ themselves.
 
 Vibe has no native memory system; durable learnings ride
 [gitlore](https://github.com/ddaanet/gitlore), which publishes memory
-through git. When the repo's `gitlore-memory` submodule is dirty, the boundary's
-memory directive tells the agent to report it to you as uncommitted, since
-Vibe has no `gitlore:commit` skill; under with-commit the commit leaves the
-memory pointer out. gitlore installs for Claude Code; it has no Vibe-native install of
-its own, and bridging one through a symlink into Claude Code's plugin
-cache is ruled out — the port deliberately waits for gitlore to ship
-natively. Until then the boundary still prints its directive and the
-memory stays dirty until committed by hand. (For the record: Vibe's
-foreign-format adapter does import Claude-format trees and expose their
-skills under `{namespace}:{name}` — the coupling, not the capability, is
-what was refused.)
+through git and installs natively under Vibe (see its own README). The
+boundaries write durable facts through `gitlore:memory-writing`, and when the
+repo's `gitlore-memory` submodule is dirty, the boundary's memory directive
+sends the agent to `gitlore:commit`, which shows you a summary and commits on
+your approval; under with-commit the commit carries the memory pointer. The
+`/clear` or `/compact` line comes only after that commit, so type it when it
+is shown.
 
 ## Skills
 

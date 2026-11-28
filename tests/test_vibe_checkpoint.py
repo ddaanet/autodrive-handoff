@@ -296,7 +296,13 @@ def test_autoname_refuses_boundary_fields(project: Path) -> None:
 
 
 def test_memory_directive_names_the_dirty_submodule(tmp_path: Path) -> None:
-    """A dirty gitlore-memory submodule turns the memory directive on."""
+    """A dirty gitlore-memory submodule sends the agent to gitlore:commit.
+
+    The order is the approval's guard: the memory directive comes first, the
+    commit act (carrying the gitlink gitlore:commit staged) after it, and the
+    closing line last, so the user is shown /clear only once the memory commit
+    has been approved and made.
+    """
     project = make_gitlore_repo(tmp_path)
     dirty_memory(project)
     result = run_checkpoint(
@@ -304,10 +310,16 @@ def test_memory_directive_names_the_dirty_submodule(tmp_path: Path) -> None:
         handoff_payload(),
     )
     assert result.returncode == 0, result.stderr
-    assert "gitlore memory has uncommitted changes:" in result.stdout
-    assert "Vibe has no gitlore:commit skill" in result.stdout
-    assert "leave the memory pointer out of it" in result.stdout
-    assert "staged" not in result.stdout
+    out = result.stdout
+    assert "gitlore memory has uncommitted changes:" in out
+    assert "Commit them through the gitlore:commit skill" in out
+    assert "the memory gitlink `gitlore:commit` staged" in out
+    assert "leave the memory pointer out" not in out
+    memory = out.index("gitlore memory has uncommitted changes:")
+    commit = out.index("make the commit the request called for")
+    closing = out.index("type `/clear`")
+    assert memory < commit < closing
+    assert out.rstrip("\n").splitlines()[-1].startswith("Written — type `/clear`")
 
 
 def test_root_check_refuses_a_non_project_cwd(tmp_path: Path) -> None:
