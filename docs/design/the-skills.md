@@ -21,7 +21,8 @@ files carry and the continuation are inline in `skills/handoff/SKILL.md`.
 `skills/precompact/SKILL.md` repeats both templates and their rules, so
 neither skill reads anything to draft; an edit to either template or its
 rules changes both. Memory writes are the only tool calls ahead of the
-checkpoint ([Between deciding and the checkpoint, no tool call](decisions.md)).
+checkpoint (under Vibe, `gitlore:memory-writing` and the reads and writes it
+directs) ([Between deciding and the checkpoint, no tool call](decisions.md)).
 
 There is no restart skill: Claude Code's own `/restart` relaunches with
 `--resume`, which carries the conversation over whole, so there is no

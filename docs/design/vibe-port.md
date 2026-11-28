@@ -56,13 +56,15 @@ The consequences, kept together so the shape reads in one place:
   the user only in the reply after the approval, once the memory commit (and
   any commit the ask implies) is made.
 - **Memory rides gitlore.** gitlore installs natively under Vibe (from
-  0.14.0, at `~/.vibe/plugins/gitlore`, a Claude-format tree Vibe's foreign
-  adapter loads), so `gitlore:memory-writing` and `gitlore:commit` exist
+  0.14.0, at `~/.vibe/plugins/gitlore`, a native Vibe plugin whose
+  `plugin.json` carries the `extensions."ai.mistral.vibe"` block), so
+  `gitlore:memory-writing` and `gitlore:commit` exist
   under those names, `{plugin namespace}:{frontmatter name}` (`_native.py`,
   verified in the 3.0.1 source). The memory seam is therefore the Claude
   one: Step 1 of the two boundary skills writes durable facts through
-  `gitlore:memory-writing`, which with its writes is the only tool call
-  before the checkpoint, and the memory directive is the Claude text, sending
+  `gitlore:memory-writing`, which with the reads and writes it directs
+  makes the only tool calls before the checkpoint, and the memory directive
+  is the Claude text, sending
   the agent to `gitlore:commit`. Under with-commit the commit act names the
   memory gitlink `gitlore:commit` staged, so the parent commit carries the
   pointer. A mounted `gitlore-memory` submodule is taken to mean the repo

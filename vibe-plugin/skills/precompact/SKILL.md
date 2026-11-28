@@ -16,8 +16,8 @@ put what matters on disk before it runs. Under Vibe nothing can run
 
 If durable learnings surfaced this session, write them now through the
 `gitlore:memory-writing` skill. Skip if nothing durable surfaced, or if the
-repo mounts no memory store — do not force. That skill and the writes it
-directs are the only tool calls allowed before `checkpoint.py`.
+repo mounts no memory store — do not force. That skill and the reads and
+writes it directs are the only tool calls allowed before `checkpoint.py`.
 
 ### Step 2: Decide, then checkpoint
 

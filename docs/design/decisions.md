@@ -249,8 +249,9 @@ the fix; a hook blocking Read/Bash/Grep between the skill's invocation and
 the checkpoint was not built, and is the next escalation if wording proves
 insufficient, not further wording tweaks.
 
-Memory writes are the one call that precedes the checkpoint, under Vibe as
-under Claude. They are the step before the deciding one, the skill's first,
+Memory writes are the one call that precedes the checkpoint; under Vibe,
+`gitlore:memory-writing` and the reads and writes it directs. They are the
+step before the deciding one, the skill's first,
 and nothing in them waits on
 a decision — how memory is written is gitlore's rule in every mode, so the
 commit answer does not set their tense. They still precede the checkpoint
