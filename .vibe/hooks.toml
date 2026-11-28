@@ -1,0 +1,31 @@
+# BEGIN gitlore: managed (replaced by scripts/vibe/install.sh)
+[[hooks]]
+name = "gitlore:subagent-store-line"
+type = "pre_tool"
+match = "task"
+command = "'/Users/david/.vibe/plugins/gitlore/scripts/vibe-hooks/subagent-store-line.sh'"
+
+[[hooks]]
+name = "gitlore:index-sync-pre"
+type = "pre_tool"
+match = "re:^(edit|write_file|bash)$"
+command = "'/Users/david/.vibe/plugins/gitlore/scripts/vibe-hooks/index-sync-pre.sh'"
+
+[[hooks]]
+name = "gitlore:index-sync-post"
+type = "post_tool"
+match = "re:^(edit|write_file|bash)$"
+command = "'/Users/david/.vibe/plugins/gitlore/scripts/vibe-hooks/index-sync-post.sh'"
+
+[[hooks]]
+name = "gitlore:index-compose"
+type = "post_tool"
+match = "re:^(edit|write_file|bash)$"
+command = "'/Users/david/.vibe/plugins/gitlore/scripts/vibe-hooks/index-compose.sh'"
+
+[[hooks]]
+name = "gitlore:plugin-upgrade"
+type = "post_tool"
+match = "re:^(read_file|edit|write_file|bash)$"
+command = "'/Users/david/.vibe/plugins/gitlore/scripts/vibe-hooks/plugin-upgrade.sh'"
+# END gitlore: managed

@@ -1,3 +1,3 @@
 ## Current task
 
-The Vibe port's memory path routes through gitlore's native Vibe install (gitlore v0.14.0), landed in 78f9edb and per-commit reviewed down to lows: fixes f9e42bb and 63b3045, doc drift at HEAD. Under Vibe, Step 1 writes through gitlore:memory-writing, commits nothing, and is the only work before checkpoint.py; the memory directive is the Claude one, sending the agent to gitlore:commit. Next: pick from TODO.md; release-worthy commits are on dev, not on main.
+The Vibe port's memory path through gitlore's native Vibe install is landed and per-commit reviewed down to lows, and this repo is wired for Vibe sessions (gitlore's install.sh output in AGENTS.md and .vibe/hooks.toml). A note on the AGENTS.md managed block sits in gitlore's inbox, which ends this repo's part in it. Next action: release dev onto main through /edify:release; release-worthy commits are on dev and not on main.
