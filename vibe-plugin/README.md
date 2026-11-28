@@ -56,7 +56,7 @@ is shown.
 ## Skills
 
 Vibe registers a skill as `{namespace}:{name}`, the namespace being the manifest
-name with `-` turned to `_` (read from the 3.0.1 source, not exercised live).
+name with `-` turned to `_`.
 
 | skill | use it |
 |---|---|

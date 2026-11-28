@@ -1,3 +1,3 @@
 ## Current task
 
-The Vibe port's memory path through gitlore's native Vibe install is landed and per-commit reviewed down to lows, and this repo is wired for Vibe sessions (gitlore's install.sh output in AGENTS.md and .vibe/hooks.toml). A note on the AGENTS.md managed block sits in gitlore's inbox, which ends this repo's part in it. Next action: release dev onto main through /edify:release; release-worthy commits are on dev and not on main.
+The Vibe port is now verified live end to end (headless probe of /autodrive_handoff:handoff into gitlore:commit, recorded in docs/design/vibe-port.md), the user-level ~/.vibe install is refreshed from vibe-plugin/, and the gitlore launcher note sits in gitlore's inbox, which ends this repo's part in it. Next action: release dev onto main through /edify:release; release-worthy commits are on dev and not on main.

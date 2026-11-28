@@ -109,15 +109,16 @@ those costs.
 Install is copy-plus-one-config-step, in `vibe-plugin/README.md`. Verified
 2026-11-23 under 3.0.1 source and the test suite: the end-to-end checkpoint
 (payload on stdin from a skill-directory path), the schema fork, and
-gitlore's alias naming. Not yet verified live: a
-Vibe session invoking a ported skill end to end (`/autodrive_handoff:handoff`
-in a consumer; that slash-menu spelling, the manifest name with `-` turned to `_`
-by `_typescript_identifier` in `_native.py`, was read from the 3.0.1 source and
-not exercised live) — it needs the installed state, which is the user's
-environment, and a headless probe. A symlink of the Claude cache into
+gitlore's alias naming. Verified live 2026-11-28 (Vibe 3.0.1, headless
+`vibe --trust -p` in a clone of this repo, a fresh copy of `vibe-plugin/`
+under a separate `VIBE_HOME`): `/autodrive_handoff:handoff` resolved under
+that slash-menu spelling, the skill ran `checkpoint.py` from its own
+directory, the dirty `gitlore-memory` submodule drew the memory directive,
+and the agent loaded `gitlore:commit`, showed a summary and stopped for
+approval. A symlink of the Claude cache into
 `~/.vibe/plugins/` was probed live on 2026-11-23 (all six `gitlore:*`
 skills surfaced under exact names) and then removed as ruled out. gitlore
 0.14.0's native install was checked on 2026-11-28 by its tree alone: manifest
 name `gitlore`, and `commit` and `memory-writing` as the two skills'
-frontmatter names; a Vibe session invoking them through a boundary has not
-been run live.
+frontmatter names; the 2026-11-28 probe above reached `gitlore:commit` through
+the boundary.
