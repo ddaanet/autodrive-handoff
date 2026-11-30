@@ -54,7 +54,6 @@ dist_opted_in() {
 }
 
 bump_commit_tag() {
-    local tmp
     if [ "$first_release" = 1 ]; then
         # The manifest already holds $V — a first release publishes it as-is, so
         # there is nothing to rewrite and nothing to commit. Tag HEAD, which
@@ -68,10 +67,9 @@ bump_commit_tag() {
     fi
     local prev
     prev=$(jq -r .version "$manifest")
-    tmp=$(mktemp "${TMPDIR:-/tmp}/release-publish.XXXXXX")
-    jq --arg v "$V" '.version = $v' "$manifest" > "$tmp"
-    mv "$tmp" "$manifest"
-    git add "$manifest"
+    write_version "$manifest" || rollback_bump "$prev" "could not write $manifest"
+    git add "$manifest" || rollback_bump "$prev" "could not stage $manifest"
+    extra_manifests_write || rollback_bump "$prev" "could not write the extra manifests"
     # The handoff files clean_pathspecs exempts in the plugin repo ride this
     # commit as they are on disk: present, their content; absent, deleted. The
     # list is every one that differs from HEAD on disk or in the index, and an
@@ -102,6 +100,16 @@ bump_commit_tag() {
     note "manifest + tag: $tag created locally"
 }
 
+write_version() {
+    # $1 = a JSON manifest. Sets its .version to $V. Each step is tested
+    # explicitly, for both callers run it on the left of an `||`. The
+    # manifest is read by redirection and rewritten in place through the file, so
+    # a path starting with "-" is no option and its mode and exec bit survive.
+    local out
+    out=$(jq --arg v "$V" '.version = $v' < "$1") || return 1
+    printf '%s\n' "$out" > "$1"
+}
+
 rollback_bump() {
     # $1=the version the manifest held, $2=the error to die with, rest=the
     # handoff paths bump_commit_tag staged. Restores the manifest from HEAD and
@@ -111,7 +119,7 @@ rollback_bump() {
     # the same command runs again.
     local prev="$1" why="$2"
     shift 2
-    git checkout HEAD -- "$manifest"
+    git --literal-pathspecs checkout HEAD -- "$manifest" ${extra_manifests[@]+"${extra_manifests[@]}"}
     [ "$#" -eq 0 ] || git reset -q HEAD -- "$@"
     printf 'hint: the manifest was rolled back to %s and nothing was tagged.\n' "$prev" >&2
     printf '      fix what was reported above, then run the same command again.\n' >&2

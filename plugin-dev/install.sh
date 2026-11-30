@@ -23,7 +23,8 @@
 # The script will:
 #   1. git subtree add the toolkit at plugin-dev/ (skipped if present)
 #   2. add 'import "plugin-dev/release.just"' to justfile
-#   3. wire the version-guard and dogfood hooks into .claude/settings.json
+#   3. wire the version-guard and dogfood hooks into .claude/settings.json, and
+#      add ./plugin-dev to its sandbox.filesystem.denyWrite
 #
 # Re-run (after the toolkit is already vendored):
 #
@@ -175,6 +176,7 @@ EOF
     changed+=("justfile (created)")
 fi
 
+settings_mark=${#changed[@]}
 # 3. .claude/settings.json hook block. Append each hook only if not already
 # present, and write only if that changed something.
 #
@@ -224,6 +226,14 @@ add_hook() {
     '
 }
 
+# The sandbox denies writes into the vendored hook scripts, so a Bash call from
+# the session cannot rewrite them. Exact match only: a near miss such as
+# "./plugin-dev/" is the consumer's own entry and is kept as it is.
+deny_present='any(.sandbox.filesystem.denyWrite[]?; . == "./plugin-dev")'
+deny_plugin_dev() {
+    jq "if $deny_present then . else .sandbox.filesystem.denyWrite += [\"./plugin-dev\"] end"
+}
+
 # shellcheck disable=SC2016  # ${CLAUDE_PROJECT_DIR} is for Claude Code to expand at hook-fire time, not bash now.
 pretool_cmd='bash "${CLAUDE_PROJECT_DIR}/plugin-dev/dogfood.sh" pre-tool'
 # shellcheck disable=SC2016  # same: expanded by Claude Code at hook-fire time.
@@ -234,7 +244,8 @@ tmp="$(mktemp "${TMPDIR:-/tmp}/install.XXXXXX")"
 { if [ -f "$settings" ]; then cat "$settings"; else echo '{}'; fi \
     | add_hook PreToolUse 'Write|Edit' "$hook_cmd" "$legacy_hook_cmd" \
     | add_hook PreToolUse 'Write|Edit|NotebookEdit' "$pretool_cmd" \
-    | add_hook SessionStart '' "$session_cmd" > "$tmp"; } || {
+    | add_hook SessionStart '' "$session_cmd" \
+    | deny_plugin_dev > "$tmp"; } || {
     rm -f "$tmp"
     echo "error: could not wire the hooks into $settings — nothing written." >&2
     exit 1
@@ -247,6 +258,10 @@ if [ -f "$settings" ] && jq -e --arg l "$legacy_hook_cmd" \
     '[.hooks.PreToolUse[]? | .hooks[]? | select(.command == $l)] | length > 0' \
     "$settings" > /dev/null; then
     requoted=1
+fi
+deny_added=1
+if [ -f "$settings" ] && jq -e "$deny_present" "$settings" > /dev/null; then
+    deny_added=0
 fi
 
 # Every distinct command wired anywhere in a settings file, one per line, empty
@@ -275,8 +290,16 @@ else
     if [ "$requoted" -eq 1 ]; then
         changed+=("$settings (version-guard hook requoted)")
     fi
-    if [ -n "$added" ] || [ "$requoted" -eq 0 ]; then
+    if [ "$deny_added" -eq 1 ]; then
+        changed+=("$settings (denies sandbox writes into ./plugin-dev)")
+    fi
+    if [ -n "$added" ]; then
         changed+=("$settings (wired the version-guard and dogfood hooks)")
+    fi
+    # Whenever the file is written the report names it, even when no line above
+    # fired: a hand-formatted file differs from jq's output byte for byte.
+    if [ "${#changed[@]}" -eq "$settings_mark" ]; then
+        changed+=("$settings (rewritten into jq's format)")
     fi
 fi
 

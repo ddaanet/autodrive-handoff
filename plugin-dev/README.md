@@ -24,7 +24,7 @@ dotfiles).
   completes a release that landed only partially — a rejected push, a failed
   `gh` call — by probing what already happened and doing only what is missing.
   It is a no-op that says so when everything already landed. Its steps live in
-  five `release-*.sh` files beside it, which it sources; they are not run on
+  six `release-*.sh` files beside it, which it sources; they are not run on
   their own.
 - **`dist.sh`** — the dist branch's script, used by `release.sh` and
   `dogfood.sh`. It reads `dist.include` and builds, checks, validates and
@@ -120,7 +120,9 @@ nothing else here does.
 2. Adds `import 'plugin-dev/release.just'` to the plugin's `justfile` (creating
    one if absent).
 3. Wires the version-guard hook and the two dogfood hooks, the `PreToolUse` copy
-   guard and the `SessionStart` check, into `.claude/settings.json`.
+   guard and the `SessionStart` check, into `.claude/settings.json`, and adds
+   `./plugin-dev` to its `sandbox.filesystem.denyWrite`, so a sandboxed command
+   cannot rewrite the hook scripts the hooks run unsandboxed.
 
 It's idempotent — re-running with everything already in place is a no-op. The
 vendored copy at `plugin-dev/install.sh` can be re-run after clone or after
@@ -179,6 +181,15 @@ without the plugin and says so.
 
 ## Updating in a plugin
 
+Once `install.sh` has added its `denyWrite` entry, the sandbox denies writes
+into `plugin-dev/`, so run `just update-plugin-dev` at the `!` prompt of an
+agent session, or in your own shell, not through the agent's Bash tool;
+sandboxed, it refuses up front. Any other sandboxed command that writes under
+`plugin-dev/` is refused too: a `git checkout`, `git merge`, `git rebase` or
+`git stash pop` that crosses a commit changing the vendored toolkit fails
+partway and can leave a half-applied checkout, so run those at the `!` prompt or
+in your own shell as well.
+
 ```sh
 just update-plugin-dev                 # newest dist tag on the remote
 just update-plugin-dev dist-vX.Y.Z     # or pin one
@@ -224,6 +235,13 @@ that makes a bare `git submodule status` fail for the whole repo. No manual
 cleanup is needed: the first pull of a `dist-` tag deletes all of it in the same
 commit.
 
+## Extra manifests
+
+A plugin that lists further JSON manifests in a root `release.manifests` has
+each release bump their `.version` with `plugin.json`'s, in the one release
+commit. Nothing changes without the file. How to opt in and what is refused is
+in [manual/release-manifests.md](manual/release-manifests.md).
+
 ## The dist branch
 
 A plugin that lists its shipped paths in a `dist.include` at its root has each
@@ -234,39 +252,10 @@ without one. How to opt in, and what each check refuses or warns about, is in
 
 ## Reference check
 
-`just check-refs` refuses a broken Markdown reference: a link, image or
-reference definition, `[text](target)`, `![alt](target)` or `[label]: target`,
-whose relative target, resolved beside the file that holds it, is not a file git
-lists (tracked, or untracked and not ignored) or a directory holding one. An
-ignored target is refused, a target above the repository root too, and the match
-is exact-case even on a case-insensitive disk. Links with a scheme, pure
-`#anchors`, root `/paths`, fenced code, inline code spans and HTML comments are
-not checked, and neither are backticked paths. It reads every Markdown file on
-disk that git does not ignore, tracked or not, apart from `plugin-dev/`, a root
-`plans/` and submodules. Wire it into the commit gate as a dependency, so it
-runs on every call, ahead of any gate guard:
-
-```just
-precommit: check-refs
-```
-
-Files under `docs/changelog/` are exempt, since a dated record's link to a file
-deleted later is still true. A `refs.exempt` at the root, one path per line with
-`#` comments and an optional ` # reason` after a path, replaces that default; an
-empty one exempts nothing. `plans/` is never read, like `plugin-dev/`, whatever
-`refs.exempt` says.
-
-With a `dist.include`, a link from a shipped file must also reach a shipped file
-that exists, exempt or not: the `dist` tree holds only the listed paths, and
-anything else dangles there. List the target in `dist.include`, or drop the
-link. `dist.sh` checks the tree it builds from the release commit as well, and
-the two differ in one case: a link to an untracked file passes `precommit`,
-which lets you link a file before adding it, and the release refuses it until it
-is committed. `plugin-dev/check-refs.sh --shipped <path>...` checks against the
-given paths instead of `dist.include`.
-
-Each broken reference is one line on stderr, `docs/a.md:12: target — reason`,
-and the exit is 1. A pass prints one line with the counts.
+Optional. `just check-refs` refuses a Markdown link whose target is missing.
+Wire it into the commit gate as a dependency, `precommit: check-refs`. What it
+reads, the exemptions, the `dist.include` rule and the report are in
+[manual/check-refs.md](manual/check-refs.md).
 
 ## Gate sentinels
 

@@ -48,6 +48,18 @@ git diff --quiet --ignore-submodules=untracked HEAD -- "${dirt_specs[@]}" || ref
 git diff --quiet --ignore-submodules=untracked --cached HEAD -- "${dirt_specs[@]}" || refuse_dirty
 [ -d "$TOOLKIT_PREFIX" ] || { echo "error: $TOOLKIT_PREFIX/ not found — is the toolkit vendored here?" >&2; exit 1; }
 
+# A sandbox can deny writes under the prefix (install.sh adds a denyWrite entry
+# for it) while the directory still tests writable, so only a real create tells.
+# Probed before anything is fetched: a refusal met mid-merge leaves the repo
+# half-updated.
+probe="$TOOLKIT_PREFIX/.update-write-probe.$$"
+if ! { : > "$probe"; } 2>/dev/null; then
+    echo "error: a write into $TOOLKIT_PREFIX/ is refused — the sandbox denies it, or the directory is read-only" >&2
+    echo "hint: run the update unsandboxed: at the ! prompt of the agent session, or in your own shell" >&2
+    exit 1
+fi
+rm -f "$probe"
+
 if [ -z "$ref" ]; then
     # Same resolver as install.sh's first-install default. Kept as a copy
     # there: the bootstrap script must stay runnable on its own, without
