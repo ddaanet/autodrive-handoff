@@ -38,41 +38,28 @@ toolkit, vendored at `plugin-dev/` via `git subtree`. Rationale:
 
 The native Vibe tree (`vibe-plugin/`) is part of the same plugin, but the
 two surfaces are interdependent and separate: each has its own manifest, and
-the tag must carry both at one version. The toolkit's `release` recipe bumps
-and tags only the Claude manifest, so the Vibe manifest is bumped in its own
-commit *before* the release: `vibe-plugin/plugin.json` moves to the version
-the coming `just release <tier>` (tier one of `patch|minor|major`) will
-write, then the release runs. Its bump commit brings the Claude manifest to
-the Vibe one, and that commit is what gets tagged, so when the Vibe bump was
-made and used the release's tier, the tag carries both manifests at one
-version and nothing lags behind a release.
+the tag must carry both at one version. The committed `release.manifests` at
+the repo root lists `vibe-plugin/plugin.json`, so `just release <tier>`
+writes the new version into it and `.claude-plugin/plugin.json` in the one
+commit it tags, and `just resume-release` re-checks them; the release refuses
+beforehand a listed manifest whose `.version` differs from the Claude one
+(`plugin-dev/manual/release-manifests.md`).
 
-`check-versions` (uncached, in `precommit`) accepts the Vibe version equal
-to the Claude one, or exactly one patch (X.Y.Z to X.Y.(Z+1)), minor
-(X.(Y+1).0) or major ((X+1).0.0) bump ahead of it, and prints which relation
-held with both versions. It refuses everything else, naming both versions:
-Vibe behind, Claude ahead, two bumps, a skipped component such as 0.23.1 to
-0.24.1, a non-semver version. The release's own gate (`prerelease` is
-`precommit`) runs before the bump, with Vibe one bump ahead, and passes. The
-release does not re-run the gate on its bump commit, so two mistakes reach
-the tag uncaught. A Vibe bump of a different tier than the release's tags
-mismatched manifests. A higher tier stays green after it, since the Vibe
-manifest still reads as one bump ahead (claude 0.23.2, vibe 0.24.0); a lower
-one goes red on the next precommit, since Claude is then ahead (claude 0.24.0,
-vibe 0.23.2). A forgotten Vibe pre-bump passes
-`prerelease` (the manifests are equal) and tags the Vibe manifest one release
-behind; the next commit is then refused (Claude ahead), which forces a sync
-commit after the tag. The gate also accepts a lone Vibe bump of one tier at
-any commit, not only before a release. The release acts stay decoupled: the tag + GH release +
+`check-versions` (uncached, in `precommit`) requires the Vibe version to equal
+the Claude one and prints both versions. It refuses everything else, naming
+both files and versions, as it does a missing, unparseable or empty-version
+manifest. The release enforces the same equality, but only when it runs;
+the gate catches a drift, a hand edit of one manifest, at the commit that
+makes it. The release acts stay decoupled: the tag + GH release +
 marketplace bump run for the Claude surface only, since Vibe has no
 marketplace; its install is the documented per-consumer copy.
 
 There is no Vibe-side version guard hook: the toolkit's
 `version-guard.sh` is a Claude `PreToolUse` hook the toolkit ships and
-guards the Claude manifest; Vibe exposes `pre_tool`/`post_tool` — a real
-surface the port leaves unused until something needs it — and a mirror
-guard there would refuse the early Vibe bump the policy requires. The
-coupling is enforced where both agents meet: the gate.
+guards the Claude manifest; Vibe exposes `pre_tool`/`post_tool`, a real
+surface the port leaves unused until something needs it. The release writes
+the Vibe version, so no agent edit of it is needed to guard against, and the
+gate covers a hand edit.
 
 Updates: `just update-plugin-dev dist-vX.Y.Z` (recipe imported from
 `release.just`; it refuses the bare `vX.Y.Z` source tag).

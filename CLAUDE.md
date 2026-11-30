@@ -167,8 +167,8 @@ What you are touching → what to read first, under `docs/design/`:
 - `version-guard.sh` (wired in `.claude/settings.json`) refuses agent edits
   that change `plugin.json`'s `.version`; `check-versions` in the gate
   couples the Claude and Vibe manifests (`.claude-plugin/plugin.json`,
-  `vibe-plugin/plugin.json`); the Vibe bump is its own commit before
-  `just release` (`docs/design/release-infrastructure.md`).
+  `vibe-plugin/plugin.json`), and `release` bumps both through
+  `release.manifests` (`docs/design/release-infrastructure.md`).
 - A design change rewrites the design prose it invalidates, in the same
   commit; the commit body says why it changed.
 

@@ -275,22 +275,15 @@ claude plugins are interdependant but separate": separate manifests and
 release acts (tag + GH release + marketplace bump for the Claude surface only;
 Vibe has no marketplace), one version at the tag.
 
-The Vibe manifest is bumped in its own commit before `just release`.
-`check-versions` (uncached, in `precommit`) accepts Vibe equal to Claude or
-exactly one patch, minor or major bump ahead, and refuses anything else. The
-release's bump commit is where they meet again, and it is the tagged commit:
-one version at the tag holds when the Vibe bump was made and used the
-release's tier. The gate cannot catch either mistake, since the release does
-not gate its bump commit: a Vibe bump of a higher tier than the release's tags
-mismatched manifests and stays green after (claude 0.23.2, vibe 0.24.0), one of
-a lower tier tags them mismatched too and goes red on the next precommit
-(claude 0.24.0, vibe 0.23.2: Claude ahead), and a forgotten Vibe pre-bump tags Vibe one
-release behind, which the next commit refuses, forcing a sync commit.
-No toolkit change: the recipe still bumps only the Claude manifest, and
-`prerelease` (`precommit`) passes with Vibe ahead. A post-release sync commit,
-the earlier policy, left the tag one release behind. Rejected: a hook in the
-toolkit that bumps the Vibe manifest (a change to a vendored toolkit for one
-consumer). The gate stays the enforcement point, not a guard hook: the
-toolkit's `version-guard.sh` guards the Claude manifest and is Claude-only, and
-a mirror guard in Vibe's `pre_tool`/`post_tool` hooks would refuse the early
-Vibe bump the policy requires.
+The release bumps both manifests: the committed `release.manifests` lists
+`vibe-plugin/plugin.json`, and the toolkit's `release` writes the new version
+into it and `.claude-plugin/plugin.json` in the one commit it tags, refusing
+beforehand a listed manifest that differs (`plugin-dev/manual/release-manifests.md`).
+`check-versions` (uncached, in `precommit`) requires equality, so a hand edit
+of one manifest is refused at the commit that makes it, not only at release
+time. Rejected: a hook in the toolkit that bumps the Vibe manifest (a change to
+a vendored toolkit for one consumer), and a Vibe bump commit before the
+release, which tagged mismatched manifests on a wrong tier and needed a
+tolerance band in the gate. The gate stays the enforcement point, not a guard
+hook: the toolkit's `version-guard.sh` guards the Claude manifest and is
+Claude-only, and the Vibe port leaves `pre_tool`/`post_tool` unused.

@@ -23,9 +23,9 @@ export PLUGIN_DEV_GATE_TOOLS := "bats --version\nshellcheck --version\njq --vers
 # skill's frontmatter is YAML and obeys the field rules) come from the toolkit
 # and run on every call; `check-refs` and `check-size` because they read files
 # no cached gate's inputs cover. `check-versions` (the Vibe manifest equal to
-# the Claude one or one bump ahead) is consumer-local and also uncached, so a
-# lone Claude edit, or a Vibe edit outside that one-bump band, cannot slip a
-# commit past the coupling; a lone Vibe bump of one tier passes.
+# the Claude one) is consumer-local and also uncached, so a lone edit of either
+# manifest cannot slip a commit past the coupling; `release` bumps both through
+# `release.manifests`.
 #
 # `prerelease` is the gate the imported `release` recipe depends on.
 # Here it is exactly `precommit`; widen it if the release ever needs
@@ -39,7 +39,7 @@ _default:
 precommit: check-plugin check-code check-refs check-size check-frontmatter check-modes check-versions
     @echo "precommit: check-plugin check-code check-refs check-size check-frontmatter check-modes check-versions passed"
 
-# The Vibe manifest equals the Claude one or leads it by one bump; uncached, cheap
+# The Vibe manifest equals the Claude one; uncached, cheap
 check-versions:
     bash scripts/check-versions.sh
 

@@ -1,16 +1,11 @@
 #!/usr/bin/env bash
 # Uncached precommit check: the Vibe manifest's version equals the Claude
-# manifest's, or is exactly one patch, minor or major bump ahead of it.
+# manifest's.
 #
-# The Claude manifest (.claude-plugin/plugin.json) is bumped by the toolkit's
-# `release` recipe, which knows only that manifest. The Vibe manifest
-# (vibe-plugin/plugin.json) is bumped in its own commit before `just release`,
-# so between that commit and the release the Vibe version leads by one bump;
-# the release's own bump commit is where they meet again, and that commit is
-# what gets tagged. The two surfaces are interdependent but separate — see
-# docs/design/release-infrastructure.md and docs/design/decisions.md. Anything
-# else (Vibe behind, Claude ahead, two bumps, a skipped component, a
-# non-semver version) is refused, naming both versions.
+# The toolkit's `release` bumps both manifests, the Vibe one through the
+# committed release.manifests, and itself refuses a mismatch, but only at
+# release time. This gate catches a drift (a hand edit of one manifest) at the
+# commit that makes it. See docs/design/release-infrastructure.md.
 #
 # Both manifests are required. The check is repo-local (unlike the toolkit's
 # guards), so a missing file is an error, not a benign absence: this plugin
@@ -21,7 +16,7 @@ main() {
     local root="${1:-.}"
     local claude_manifest="$root/.claude-plugin/plugin.json"
     local vibe_manifest="$root/vibe-plugin/plugin.json"
-    local claude_version vibe_version relation
+    local claude_version vibe_version
 
     # A failing read_version runs in the command substitution, where fail's
     # exit ends only the subshell; the failed assignment then aborts the
@@ -29,35 +24,11 @@ main() {
     claude_version="$(read_version "$claude_manifest")"
     vibe_version="$(read_version "$vibe_manifest")"
 
-    if relation="$(relation_of "$claude_version" "$vibe_version")"; then
-        printf 'check-versions: %s (claude %s, vibe %s)\n' "$relation" "$claude_version" "$vibe_version"
+    if [[ "$claude_version" == "$vibe_version" ]]; then
+        printf 'check-versions: equal (claude %s, vibe %s)\n' "$claude_version" "$vibe_version"
         exit 0
     fi
-    fail "vibe must equal claude or be one patch, minor or major bump ahead: $claude_manifest $claude_version, $vibe_manifest $vibe_version"
-}
-
-# Prints "equal" or "vibe one <tier> ahead" and succeeds when the Vibe version
-# stands in an accepted relation to the Claude one; fails otherwise, including
-# when either is not X.Y.Z.
-relation_of() {
-    local c="$1" v="$2"
-    local semver='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
-    [[ "$c" =~ $semver ]] || return 1
-    local cx="${BASH_REMATCH[1]}" cy="${BASH_REMATCH[2]}" cz="${BASH_REMATCH[3]}"
-    [[ "$v" =~ $semver ]] || return 1
-    if [[ "$v" == "$c" ]]; then
-        echo equal
-        return 0
-    fi
-    local -a bumps=("$cx.$cy.$((cz + 1))" patch "$cx.$((cy + 1)).0" minor "$((cx + 1)).0.0" major)
-    local i
-    for ((i = 0; i < ${#bumps[@]}; i += 2)); do
-        if [[ "$v" == "${bumps[i]}" ]]; then
-            echo "vibe one ${bumps[i + 1]} ahead"
-            return 0
-        fi
-    done
-    return 1
+    fail "vibe must equal claude: $claude_manifest $claude_version, $vibe_manifest $vibe_version"
 }
 
 # Prints the manifest's .version; fails on a missing file, a parse error or an

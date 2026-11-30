@@ -2,8 +2,8 @@
 
 # --- check-versions (precommit, uncached) ---
 #
-# The Vibe manifest equals the Claude one or is one patch/minor/major bump
-# ahead; see docs/design/release-infrastructure.md for the coupling.
+# The Vibe manifest equals the Claude one; see
+# docs/design/release-infrastructure.md for the coupling.
 
 setup() {
     ROOT="$(mktemp -d)"
@@ -20,11 +20,11 @@ write_manifests() {
     printf '{"version": "%s"}\n' "$vibe" > "$ROOT/vibe-plugin/plugin.json"
 }
 
-expect_relation() {
+expect_equal() {
     write_manifests "$1" "$2"
     run bash scripts/check-versions.sh "$ROOT"
     [ "$status" -eq 0 ]
-    [[ "$output" == "check-versions: $3 (claude $1, vibe $2)" ]]
+    [[ "$output" == "check-versions: equal (claude $1, vibe $2)" ]]
 }
 
 expect_refused() {
@@ -34,20 +34,12 @@ expect_refused() {
     [[ "$output" == *"$ROOT/.claude-plugin/plugin.json $1, $ROOT/vibe-plugin/plugin.json $2"* ]]
 }
 
-@test "equal manifests pass, naming the relation and both versions" {
-    expect_relation 1.2.3 1.2.3 equal
+@test "equal manifests pass, naming both versions" {
+    expect_equal 1.2.3 1.2.3
 }
 
-@test "vibe one patch ahead passes" {
-    expect_relation 1.2.3 1.2.4 "vibe one patch ahead"
-}
-
-@test "vibe one minor ahead passes" {
-    expect_relation 1.2.3 1.3.0 "vibe one minor ahead"
-}
-
-@test "vibe one major ahead passes" {
-    expect_relation 1.2.3 2.0.0 "vibe one major ahead"
+@test "vibe one patch ahead is refused" {
+    expect_refused 1.2.3 1.2.4
 }
 
 @test "vibe behind is refused, naming both versions" {
@@ -56,6 +48,11 @@ expect_refused() {
 
 @test "claude ahead by a minor (a release alone) is refused" {
     expect_refused 1.3.0 1.2.9
+}
+
+@test "vibe one minor or major ahead is refused" {
+    expect_refused 1.2.3 1.3.0
+    expect_refused 1.2.3 2.0.0
 }
 
 @test "vibe two bumps ahead is refused" {
