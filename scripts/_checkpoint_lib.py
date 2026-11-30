@@ -325,17 +325,62 @@ def _todo_items(lines: list[str]) -> list[_Item]:
 def over_cap_todo_items(body: str, limit: int) -> list[tuple[int, str, int]]:
     """Return the top-level items of `body` longer than `limit`, in file order.
 
-    Each is (1-based index among all items, its first 40 characters, its
-    length). An item is as `_todo_items` delimits it; its length is that of its
-    lines joined with every whitespace run collapsed to one space, stripped.
+    Each is (the 1-based line number of its marker in `body`, its opening words
+    as `_excerpt` cuts them, its length). An item is as `_todo_items` delimits
+    it, its measure stopped where `_measured_end` says; its length is that of
+    those lines joined with every whitespace run collapsed to one space,
+    stripped.
     """
     lines = body.split("\n")
     over: list[tuple[int, str, int]] = []
-    for number, item in enumerate(_todo_items(lines), start=1):
-        text = " ".join("\n".join(lines[item.start : item.end]).split())
+    for item in _todo_items(lines):
+        end = _measured_end(lines, item)
+        text = " ".join("\n".join(lines[item.start : end]).split())
         if len(text) > limit:
-            over.append((number, text[:40], len(text)))
+            over.append((item.start + 1, _excerpt(text), len(text)))
     return over
+
+
+def _measured_end(lines: list[str], item: _Item) -> int:
+    """Return the line before which the measure of `item` stops.
+
+    It stops at the first line past the item's start that is an ATX heading or
+    a non-blank line at column 0 after a blank one: text that is not part of the
+    entry, which `_todo_items` still runs into the item. A column-0 line straight
+    after a non-blank one is a lazy continuation and counts; a code fence's lines
+    extend the item as they do in `_todo_items`.
+    """
+    fence = ""
+    for n in range(item.start + 1, item.end):
+        line = lines[n]
+        if fence:
+            if _closes(line, fence):
+                fence = ""
+        elif m := _FENCE.match(line):
+            fence = m.group(1)
+        elif _ATX_HEADING.match(line) or (
+            line[:1].strip() and not lines[n - 1].strip()
+        ):
+            return n
+    return item.end
+
+
+def _excerpt(text: str) -> str:
+    """Return an item's opening words, its list marker stripped.
+
+    They are cut at a word boundary to at most 40 characters, with an ellipsis
+    when cut.
+    """
+    marker = _ITEM_MARKER.match(text)
+    words = text[marker.end() :] if marker else text
+    if len(words) <= 40:
+        return words
+    head = words[:41].rsplit(" ", 1)[0] if " " in words[:41] else words[:40]
+    return head.rstrip() + "…"
+
+
+# An ATX heading at column 0, of any level.
+_ATX_HEADING = re.compile(r"#{1,6} ")
 
 
 # A code fence's opening line: its run of backticks or tildes.

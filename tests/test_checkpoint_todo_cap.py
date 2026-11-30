@@ -57,7 +57,7 @@ def test_entry_cap_boundary(tmp_path: Path, count: int, *, accepted: bool) -> No
         assert result.returncode == 0, result.stderr
         assert todo.read_text() == content
     else:
-        assert_cap_error(result, "item 1", f"is {count} characters")
+        assert_cap_error(result, "line 3", f"is {count} characters")
         assert not todo.exists()
         assert not (repo / "TASK.md").exists()
 
@@ -74,7 +74,9 @@ def test_whitespace_collapse_is_what_is_counted(tmp_path: Path) -> None:
     assert (repo / "TODO.md").read_text() == content
 
 
-def test_every_over_cap_item_is_named_by_index_in_one_error(tmp_path: Path) -> None:
+def test_every_over_cap_item_is_named_by_its_line_in_one_error(
+    tmp_path: Path,
+) -> None:
     repo = make_repo(tmp_path)
     content = (
         f"## Open decisions\n\n{item(850, 'd')}\n\n"
@@ -82,10 +84,11 @@ def test_every_over_cap_item_is_named_by_index_in_one_error(tmp_path: Path) -> N
     )
     result = call(repo, content)
     assert_cap_error(
-        result, "item 1", "is 850 characters", "item 3", "is 900 characters"
+        result, "line 3", "is 850 characters", "line 8", "is 900 characters"
     )
-    assert "item 2" not in result.stderr
-    assert '("- dddd' in result.stderr  # the opening words
+    assert "line 7" not in result.stderr
+    # The opening words: marker stripped, a word too long to break cut at 40.
+    assert f'("{"d" * 40}…")' in result.stderr
 
 
 def test_keep_over_an_oversized_file_fails(tmp_path: Path) -> None:
@@ -93,7 +96,7 @@ def test_keep_over_an_oversized_file_fails(tmp_path: Path) -> None:
     existing = f"## Remaining\n\n{item(TODO_ENTRY_LIMIT + 1)}\n"
     (repo / "TODO.md").write_text(existing)
     result = call(repo, todo_keep())
-    assert_cap_error(result, "item 1")
+    assert_cap_error(result, "line 3")
     assert (repo / "TODO.md").read_text() == existing
 
 
@@ -109,7 +112,7 @@ def test_edit_of_another_item_fails_while_the_oversized_one_stands(
     existing = f"## Remaining\n\n- small\n{item(TODO_ENTRY_LIMIT + 1)}\n"
     (repo / "TODO.md").write_text(existing)
     result = call(repo, todo_edit("- small", "- smaller"))
-    assert_cap_error(result, "item 2")
+    assert_cap_error(result, "line 4")
     assert (repo / "TODO.md").read_text() == existing
 
 
@@ -128,3 +131,42 @@ def test_clear_over_an_oversized_file_passes(tmp_path: Path) -> None:
     result = call(repo, todo_clear())
     assert result.returncode == 0, result.stderr
     assert not (repo / "TODO.md").exists()
+
+
+def test_opening_words_are_cut_at_a_word_boundary(tmp_path: Path) -> None:
+    repo = make_repo(tmp_path)
+    words = " ".join(["word"] * 200)  # 999 characters
+    result = call(repo, f"## Remaining\n\n1. {words}\n")
+    assert_cap_error(result, "line 3", '("word word word word word word word word…")')
+
+
+FILLER = prose(1000, "p")
+
+
+@pytest.mark.parametrize(
+    ("content", "accepted"),
+    [
+        (f"## Remaining\n\n- short item\n\n### Notes\n\n{FILLER}\n", True),
+        (f"# TODO\n- short\n\n{FILLER}\n", True),
+        (f"## Remaining\n\n- short item\n\n<!-- {FILLER} -->\n", True),
+        (f"## Remaining\n\n- short item\n{FILLER}\n", False),
+    ],
+    ids=[
+        "heading_and_prose_after_the_list_not_counted",
+        "paragraph_after_a_blank_line_not_counted",
+        "comment_after_a_blank_line_not_counted",
+        "lazy_continuation_counted",
+    ],
+)
+def test_measure_stops_at_text_that_is_not_the_entry(
+    tmp_path: Path, content: str, *, accepted: bool
+) -> None:
+    """A heading, or a column-0 line after a blank one, ends the measure; a
+    column-0 line straight after the item's own text is part of it."""
+    repo = make_repo(tmp_path)
+    result = call(repo, content)
+    if accepted:
+        assert result.returncode == 0, result.stderr
+        assert (repo / "TODO.md").read_text() == content
+    else:
+        assert_cap_error(result, "line 3", "is 1013 characters")

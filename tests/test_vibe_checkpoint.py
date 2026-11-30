@@ -347,7 +347,7 @@ def test_todo_entry_cap_boundary(project: Path, count: int, *, accepted: bool) -
         assert (project / "TODO.md").read_text() == todo
     else:
         assert result.returncode == 2
-        assert "item 1" in result.stderr
+        assert "line 3" in result.stderr
         assert f"is {count} characters, the limit is 800" in result.stderr
         assert "plans/" in result.stderr
         assert not (project / "TODO.md").exists()
@@ -360,8 +360,16 @@ def test_todo_keep_over_an_oversized_file_rejected(project: Path) -> None:
     (project / "TODO.md").write_text(existing)
     result = run_checkpoint(project, handoff_payload(todo={"action": "keep"}))
     assert result.returncode == 2
-    assert "item 1" in result.stderr
+    assert "line 3" in result.stderr
     assert (project / "TODO.md").read_text() == existing
     result = run_checkpoint(project, handoff_payload(todo={"action": "clear"}))
     assert result.returncode == 0, result.stderr
     assert not (project / "TODO.md").exists()
+
+
+def test_todo_keep_reads_a_stray_byte_leniently(project: Path) -> None:
+    """A non-UTF-8 byte in a kept TODO.md does not refuse the call, as on the
+    Claude side: the cap check reads it with the byte replaced."""
+    (project / "TODO.md").write_bytes(b"## Remaining\n\n- short \xff item\n")
+    result = run_checkpoint(project, handoff_payload(todo={"action": "keep"}))
+    assert result.returncode == 0, result.stderr

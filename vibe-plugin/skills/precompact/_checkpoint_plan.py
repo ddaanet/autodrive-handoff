@@ -73,6 +73,17 @@ def read_strict(field: str, path: Path) -> str:
         lib.err(field, f"{path.name} cannot be read: {exc.strerror}")
 
 
+def read_lenient(field: str, path: Path) -> str:
+    """Return path's text for the body test, undecodable bytes replaced.
+
+    Only whether it has a body is asked, which a stray byte does not change.
+    """
+    try:
+        return path.read_text(encoding="utf-8", errors="replace")
+    except OSError as exc:
+        lib.err(field, f"{path.name} cannot be read: {exc.strerror}")
+
+
 def plan_task(root: Path, action: str, content: str) -> FilePlan:
     """Resolve the task write or clear to a plan.
 
@@ -110,13 +121,14 @@ def body_after(plan: FilePlan) -> str:
     """Return the text the half holds once the plan is applied.
 
     A write's content, nothing after a removal, and for a plan that leaves the
-    file alone the file as it stands (nothing when absent).
+    file alone the file as it stands (nothing when absent), read for the last
+    only.
     """
     if plan.act == "write":
         return plan.body
     if plan.act == "remove" or not plan.path.is_file():
         return ""
-    return read_strict(plan.path.name, plan.path)
+    return read_lenient(plan.path.name, plan.path)
 
 
 def apply_plan(plan: FilePlan) -> None:

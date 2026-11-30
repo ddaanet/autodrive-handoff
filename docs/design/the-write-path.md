@@ -217,19 +217,25 @@ wrong file, and no length catches it.
 
 A call is rejected, before anything is written, when a top-level item of the
 `TODO.md` it leaves behind runs over 800 characters (FR14). An item is as
-`_todo_items` delimits it (open-decision items included), measured with every
-whitespace run collapsed to one space and the ends stripped. The check runs
-on the body the todo half has after the call, beside `plan_todo`: `write` its
-content, `edit` the edited body, `keep` the file on disk (nothing when
-absent), `clear` nothing. It is strict: an oversized item a `keep` or an
+`_todo_items` delimits it (open-decision items included), its measure stopped
+before the first line past its marker that is an ATX heading or a non-blank
+column-0 line after a blank one: a heading, comment or paragraph that follows
+the list is not the entry's text, though `_todo_items` runs it into the item.
+A column-0 line straight after a non-blank one is a lazy continuation and
+counts, and a code fence's lines count whole. The measure collapses every
+whitespace run to one space and strips the ends. The check runs on the body
+the todo half has after the call, beside `plan_todo`: `write` its content,
+`edit` the edited body, `keep` the file on disk (nothing when absent), `clear`
+nothing. It is strict: an oversized item a `keep` or an
 `edit` leaves standing blocks the call, which also catches a direct edit of the
 file at the next checkpoint, since no hook watches it.
 
-One error, under `todo`, names every item over the cap by its 1-based index
-and opening words, with its length and the limit. It then gives the remedy in
-order of preference: move the entry's detail whole into a new `plans/` file
-and leave the entry as a pointer to it; split an entry only when it holds
-several items; trim only verbiage, cutting no fact.
+One error, under `todo`, names every item over the cap by the line of its
+marker in `TODO.md` and its opening words (marker stripped, cut at a word
+boundary to 40 characters), with its length and the limit. It then gives the
+remedy in order of preference: move the entry's detail whole into a new
+`plans/` file and leave the entry as a pointer to it; split an entry only when
+it holds several items; trim only verbiage, cutting no fact.
 
 Entries grow by accretion: a done-log, evidence restated beside its pointer,
 several follow-ups in one entry, resume state. Over every version of `TODO.md`

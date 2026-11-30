@@ -349,15 +349,15 @@ def validate_todo_entries(body: str) -> None:
     """Reject a todo body holding a top-level item over the character cap.
 
     `body` is what TODO.md holds after the call. Every over-cap item goes in one
-    error, by index among the items and opening words, with its length, then
-    where its detail goes.
+    error, by its line in TODO.md and opening words, with its length, then where
+    its detail goes.
     """
     over = lib.over_cap_todo_items(body, TODO_ENTRY_LIMIT)
     if not over:
         return
     facts = "; ".join(
-        f'item {number} ("{opening}") is {length} characters'
-        for number, opening, length in over
+        f'the item at line {line} ("{opening}") is {length} characters'
+        for line, opening, length in over
     )
     lib.err(
         "todo",
