@@ -1,3 +1,3 @@
 ## Current task
 
-Triage the remaining inbox file, inbox/2026-11-23-todo-entry-cap-brief.md, a brief from another repository's session. Per inbox/README.md, triage means acting on it and deleting it, or promoting it into plans/; its recommendation is input, not a decision, so surface any choice it implies to my human partner before implementing. Next action: read the brief and report what it asks and what acting on it would change here. The plugin-dev 0.18.0 upgrade and the release.manifests adoption just landed; the release of dev onto main stays in TODO.md.
+The inbox is empty: the todo-entry-cap brief became FR14 (plans/2026-11-30-todo-entry-cap.md), which landed on dev in four commits and closed its per-commit review loop with only lows left. Next action: release dev onto main through /edify:release, which now carries FR14 and the plugin-dev 0.18.0 and release.manifests changes.

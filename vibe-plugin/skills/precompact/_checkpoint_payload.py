@@ -262,6 +262,8 @@ def validate_todo_entries(body: str) -> None:
     lib.err(
         "todo",
         f"{facts}, the limit is {TODO_ENTRY_LIMIT} with whitespace collapsed. "
+        "An item runs to the next top-level item or ## heading, so text after "
+        "it counts toward it: move that text too. "
         "An entry is one item in one paragraph pointing at the file that holds "
         "its detail: move the entry's detail whole into a new file under plans/ "
         "and leave the entry as a pointer to it. Split an entry only when it "

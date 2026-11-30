@@ -149,5 +149,10 @@ def test_text_after_an_item_counts_toward_it(tmp_path: Path) -> None:
     repo = make_repo(tmp_path)
     content = f"## Remaining\n\n- short item\n\n### Notes\n\n{prose(1000, 'p')}\n"
     result = call(repo, content)
-    assert_cap_error(result, "line 3", '("short item ### Notes')
+    assert_cap_error(
+        result,
+        "line 3",
+        '("short item ### Notes',
+        "runs to the next top-level item or ## heading",
+    )
     assert not (repo / "TODO.md").exists()

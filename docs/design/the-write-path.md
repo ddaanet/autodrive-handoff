@@ -218,7 +218,9 @@ wrong file, and no length catches it.
 A call is rejected, before anything is written, when a top-level item of the
 `TODO.md` it leaves behind runs over 800 characters (FR14). An item is as
 `_todo_items` delimits it (open-decision items included), the boundary the
-frame's cutting uses, so the item the cap measures is the one a cut drops. Text
+frame's cutting uses, so the item the cap measures is the one a cut drops. An
+item ends at the next list marker at column 0 or the next `##` heading; a `#`
+or `###` heading does not end it. Text
 after an item that is not an item of its own, a `###` section, a comment, a
 code fence or a paragraph, runs into the item above it and counts toward it:
 `TODO.md` holds open items only, so such text is detail, and the error's
