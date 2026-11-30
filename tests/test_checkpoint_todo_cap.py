@@ -57,7 +57,9 @@ def test_entry_cap_boundary(tmp_path: Path, count: int, *, accepted: bool) -> No
         assert result.returncode == 0, result.stderr
         assert todo.read_text() == content
     else:
-        assert_cap_error(result, "line 3", f"is {count} characters")
+        assert_cap_error(
+            result, "line 3 of the resulting TODO.md", f"is {count} characters"
+        )
         assert not todo.exists()
         assert not (repo / "TASK.md").exists()
 
@@ -140,33 +142,12 @@ def test_opening_words_are_cut_at_a_word_boundary(tmp_path: Path) -> None:
     assert_cap_error(result, "line 3", '("word word word word word word word word…")')
 
 
-FILLER = prose(1000, "p")
-
-
-@pytest.mark.parametrize(
-    ("content", "accepted"),
-    [
-        (f"## Remaining\n\n- short item\n\n### Notes\n\n{FILLER}\n", True),
-        (f"# TODO\n- short\n\n{FILLER}\n", True),
-        (f"## Remaining\n\n- short item\n\n<!-- {FILLER} -->\n", True),
-        (f"## Remaining\n\n- short item\n{FILLER}\n", False),
-    ],
-    ids=[
-        "heading_and_prose_after_the_list_not_counted",
-        "paragraph_after_a_blank_line_not_counted",
-        "comment_after_a_blank_line_not_counted",
-        "lazy_continuation_counted",
-    ],
-)
-def test_measure_stops_at_text_that_is_not_the_entry(
-    tmp_path: Path, content: str, *, accepted: bool
-) -> None:
-    """A heading, or a column-0 line after a blank one, ends the measure; a
-    column-0 line straight after the item's own text is part of it."""
+def test_text_after_an_item_counts_toward_it(tmp_path: Path) -> None:
+    """A section after the list runs into the item above it, as the frame's
+    cutting delimits it: TODO.md holds open items only, and moving such text
+    into a plans/ file is the remedy the error gives."""
     repo = make_repo(tmp_path)
+    content = f"## Remaining\n\n- short item\n\n### Notes\n\n{prose(1000, 'p')}\n"
     result = call(repo, content)
-    if accepted:
-        assert result.returncode == 0, result.stderr
-        assert (repo / "TODO.md").read_text() == content
-    else:
-        assert_cap_error(result, "line 3", "is 1013 characters")
+    assert_cap_error(result, "line 3", '("short item ### Notes')
+    assert not (repo / "TODO.md").exists()

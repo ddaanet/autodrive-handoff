@@ -81,42 +81,17 @@ def over_cap_todo_items(body: str, limit: int) -> list[tuple[int, str, int]]:
 
     Each is (the 1-based line number of its marker in `body`, its opening words
     as `_excerpt` cuts them, its length). An item is as `_todo_items` delimits
-    it, its measure stopped where `_measured_end` says; its length is that of
-    those lines joined with every whitespace run collapsed to one space,
-    stripped.
+    it, the boundary the frame's cutting uses, trailing text included; its
+    length is that of its lines joined with every whitespace run collapsed to
+    one space, stripped.
     """
     lines = body.split("\n")
     over: list[tuple[int, str, int]] = []
     for item in _todo_items(lines):
-        end = _measured_end(lines, item)
-        text = " ".join("\n".join(lines[item.start : end]).split())
+        text = " ".join("\n".join(lines[item.start : item.end]).split())
         if len(text) > limit:
             over.append((item.start + 1, _excerpt(text), len(text)))
     return over
-
-
-def _measured_end(lines: list[str], item: _Item) -> int:
-    """Return the line before which the measure of `item` stops.
-
-    It stops at the first line past the item's start that is an ATX heading or
-    a non-blank line at column 0 after a blank one: text that is not part of the
-    entry, which `_todo_items` still runs into the item. A column-0 line straight
-    after a non-blank one is a lazy continuation and counts; a code fence's lines
-    extend the item as they do in `_todo_items`.
-    """
-    fence = ""
-    for n in range(item.start + 1, item.end):
-        line = lines[n]
-        if fence:
-            if _closes(line, fence):
-                fence = ""
-        elif m := _FENCE.match(line):
-            fence = m.group(1)
-        elif _ATX_HEADING.match(line) or (
-            line[:1].strip() and not lines[n - 1].strip()
-        ):
-            return n
-    return item.end
 
 
 def _excerpt(text: str) -> str:
@@ -131,10 +106,6 @@ def _excerpt(text: str) -> str:
         return words
     head = words[:41].rsplit(" ", 1)[0] if " " in words[:41] else words[:40]
     return head.rstrip() + "…"
-
-
-# An ATX heading at column 0, of any level.
-_ATX_HEADING = re.compile(r"#{1,6} ")
 
 
 # A code fence's opening line: its run of backticks or tildes.

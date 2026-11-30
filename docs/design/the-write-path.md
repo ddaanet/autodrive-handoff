@@ -217,13 +217,15 @@ wrong file, and no length catches it.
 
 A call is rejected, before anything is written, when a top-level item of the
 `TODO.md` it leaves behind runs over 800 characters (FR14). An item is as
-`_todo_items` delimits it (open-decision items included), its measure stopped
-before the first line past its marker that is an ATX heading or a non-blank
-column-0 line after a blank one: a heading, comment or paragraph that follows
-the list is not the entry's text, though `_todo_items` runs it into the item.
-A column-0 line straight after a non-blank one is a lazy continuation and
-counts, and a code fence's lines count whole. The measure collapses every
-whitespace run to one space and strips the ends. The check runs on the body
+`_todo_items` delimits it (open-decision items included), the boundary the
+frame's cutting uses, so the item the cap measures is the one a cut drops. Text
+after an item that is not an item of its own, a `###` section, a comment, a
+code fence or a paragraph, runs into the item above it and counts toward it:
+`TODO.md` holds open items only, so such text is detail, and the error's
+remedy, moving it into a `plans/` file, is its fix. A measure that stopped
+short of it would need Markdown block rules of its own and would let a cut
+drop more than it measured. The measure collapses every whitespace run to one
+space and strips the ends. The check runs on the body
 the todo half has after the call, beside `plan_todo`: `write` its content,
 `edit` the edited body, `keep` the file on disk (nothing when absent), `clear`
 nothing. It is strict: an oversized item a `keep` or an
@@ -231,7 +233,7 @@ nothing. It is strict: an oversized item a `keep` or an
 file at the next checkpoint, since no hook watches it.
 
 One error, under `todo`, names every item over the cap by the line of its
-marker in `TODO.md` and its opening words (marker stripped, cut at a word
+marker in the `TODO.md` the call would leave and its opening words (marker stripped, cut at a word
 boundary to 40 characters), with its length and the limit. It then gives the
 remedy in order of preference: move the entry's detail whole into a new
 `plans/` file and leave the entry as a pointer to it; split an entry only when
