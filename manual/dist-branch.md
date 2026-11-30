@@ -50,9 +50,9 @@ What each check does:
   `.claude-plugin/plugin.json`, or one that is not JSON; `claude` missing from
   PATH or a validation failure; a Markdown reference in the tree whose target
   the tree does not hold, one `dist:` line each, as
-  [`check-refs`](../README.md#reference-check) reports it; `dist.include`
-  present with `dist.sh` not vendored beside `release.sh`, which
-  `just update-plugin-dev` fixes.
+  [`check-refs`](check-refs.md) reports it; `dist.include` present with
+  `dist.sh` not vendored beside `release.sh`, which `just update-plugin-dev`
+  fixes.
 - **Refuses a line** of `dist.include`, naming it: an absolute path; a `..`, `.`
   or `.git` component; an empty component; a leading or trailing blank; any of
   `*`, `?`, `[`, `]` or a backslash, since paths are literal; a CRLF file.
