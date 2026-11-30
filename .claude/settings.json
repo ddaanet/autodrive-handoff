@@ -34,5 +34,12 @@
   "enabledPlugins": {},
   "gitlore": {
     "enabled": true
+  },
+  "sandbox": {
+    "filesystem": {
+      "denyWrite": [
+        "./plugin-dev"
+      ]
+    }
   }
 }

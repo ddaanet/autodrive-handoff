@@ -1,3 +1,3 @@
 ## Current task
 
-The Vibe port is now verified live end to end (headless probe of /autodrive_handoff:handoff into gitlore:commit, recorded in docs/design/vibe-port.md), the user-level ~/.vibe install is refreshed from vibe-plugin/, and the gitlore launcher note sits in gitlore's inbox, which ends this repo's part in it. Next action: release dev onto main through /edify:release; release-worthy commits are on dev and not on main.
+Triage the remaining inbox file, inbox/2026-11-23-todo-entry-cap-brief.md, a brief from another repository's session. Per inbox/README.md, triage means acting on it and deleting it, or promoting it into plans/; its recommendation is input, not a decision, so surface any choice it implies to my human partner before implementing. Next action: read the brief and report what it asks and what acting on it would change here. The plugin-dev 0.18.0 upgrade and the release.manifests adoption just landed; the release of dev onto main stays in TODO.md.
