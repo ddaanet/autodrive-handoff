@@ -106,6 +106,19 @@ def plan_todo(root: Path, action: str, content: str, old: str, new: str) -> File
     return FilePlan("write", path, content)
 
 
+def body_after(plan: FilePlan) -> str:
+    """Return the text the half holds once the plan is applied.
+
+    A write's content, nothing after a removal, and for a plan that leaves the
+    file alone the file as it stands (nothing when absent).
+    """
+    if plan.act == "write":
+        return plan.body
+    if plan.act == "remove" or not plan.path.is_file():
+        return ""
+    return read_strict(plan.path.name, plan.path)
+
+
 def apply_plan(plan: FilePlan) -> None:
     """Perform the write or unlink a plan names.
 

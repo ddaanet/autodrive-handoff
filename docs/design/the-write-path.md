@@ -213,6 +213,30 @@ a short task file that carries its steps as bullets is a todo list in the
 wrong file, and no length catches it.
 [The argument](decisions.md), 2026-10-11 TASK.md and TODO.md move to the root
 
+## The todo entries are bounded
+
+A call is rejected, before anything is written, when a top-level item of the
+`TODO.md` it leaves behind runs over 800 characters (FR14). An item is as
+`_todo_items` delimits it (open-decision items included), measured with every
+whitespace run collapsed to one space and the ends stripped. The check runs
+on the body the todo half has after the call, beside `plan_todo`: `write` its
+content, `edit` the edited body, `keep` the file on disk (nothing when
+absent), `clear` nothing. It is strict: an oversized item a `keep` or an
+`edit` leaves standing blocks the call, which also catches a direct edit of the
+file at the next checkpoint, since no hook watches it.
+
+One error, under `todo`, names every item over the cap by its 1-based index
+and opening words, with its length and the limit. It then gives the remedy in
+order of preference: move the entry's detail whole into a new `plans/` file
+and leave the entry as a pointer to it; split an entry only when it holds
+several items; trim only verbiage, cutting no fact.
+
+Entries grow by accretion: a done-log, evidence restated beside its pointer,
+several follow-ups in one entry, resume state. Over every version of `TODO.md`
+in 22 checkouts (1,819 entries), the median entry is 246 characters, p90 655,
+p95 948, and 7% run over 800; entries over 1,000 have a median of 6 versions against 2.
+The Vibe fork carries the same check.
+
 ## What is guarded
 
 `write-guard.sh` (`PreToolUse(Write|Edit)`) denies a direct write to the

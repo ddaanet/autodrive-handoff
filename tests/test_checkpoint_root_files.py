@@ -165,30 +165,34 @@ def test_a_todo_that_cannot_be_read_is_refused_on_edit_naming_the_field(
 
 
 @NOT_ROOT
-@pytest.mark.parametrize("todo_action", ["keep", "clear"])
-def test_root_files_that_cannot_be_read_stay_unread_by_keep_and_clear(
-    tmp_path: Path, todo_action: str
-) -> None:
-    """`keep` does not read the list and `clear` only unlinks, so a mode 000
-    file is no reason to fail either (FR4)."""
+def test_root_files_that_cannot_be_read_stay_unread_by_clear(tmp_path: Path) -> None:
+    """`clear` only unlinks, so a mode 000 file is no reason to fail (FR4)."""
     repo = make_repo(tmp_path)
     (repo / "TASK.md").write_text(TASK_WRITTEN)
     (repo / "TODO.md").write_text(TODO_WRITTEN)
-    then = 1_700_000_000_000_000_000
-    os.utime(repo / "TODO.md", ns=(then, then))
     (repo / "TASK.md").chmod(0o000)
     (repo / "TODO.md").chmod(0o000)
-    todo = todo_keep() if todo_action == "keep" else todo_clear()
-    result = run_checkpoint(repo, frame_payload(task_clear(), todo))
+    result = run_checkpoint(repo, frame_payload(task_clear(), todo_clear()))
     assert result.returncode == 0, result.stderr
     assert not (repo / "TASK.md").exists()
-    if todo_action == "clear":
-        assert not (repo / "TODO.md").exists()
-    else:
-        assert (repo / "TODO.md").stat().st_mode & 0o777 == 0
-        assert (repo / "TODO.md").stat().st_mtime_ns == then
+    assert not (repo / "TODO.md").exists()
+
+
+@NOT_ROOT
+def test_keep_refuses_a_todo_it_cannot_read(tmp_path: Path) -> None:
+    """`keep` reads the list to check its entries (FR14), so a mode 000 file is
+    refused like any root file the call has to read, with nothing written."""
+    repo = make_repo(tmp_path)
+    (repo / "TASK.md").write_text(TASK_WRITTEN)
+    (repo / "TODO.md").write_text(TODO_WRITTEN)
+    (repo / "TODO.md").chmod(0o000)
+    try:
+        result = run_checkpoint(repo, frame_payload(task_clear(), todo_keep()))
+        assert_refused(result, "TODO.md", "cannot be read")
+        assert (repo / "TASK.md").read_text() == TASK_WRITTEN
+    finally:
         (repo / "TODO.md").chmod(0o644)
-        assert (repo / "TODO.md").read_text() == TODO_WRITTEN
+    assert (repo / "TODO.md").read_text() == TODO_WRITTEN
 
 
 # --- the write keeps the file's mode ---

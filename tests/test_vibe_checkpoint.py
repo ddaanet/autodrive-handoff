@@ -331,3 +331,37 @@ def test_root_check_refuses_a_non_project_cwd(tmp_path: Path) -> None:
     assert result.returncode == 2
     assert "root: the cwd is not a project root" in result.stderr
     assert not (tmp_path / "TASK.md").exists()
+
+
+@pytest.mark.parametrize(
+    ("count", "accepted"),
+    [(800, True), (801, False)],
+    ids=["exactly_the_cap_accepted", "one_over_rejected"],
+)
+def test_todo_entry_cap_boundary(project: Path, count: int, *, accepted: bool) -> None:
+    """A top-level TODO.md item is at most 800 characters (FR14)."""
+    todo = "## Remaining\n\n- " + "a" * (count - 2) + "\n"
+    result = run_checkpoint(project, handoff_payload(todo=todo))
+    if accepted:
+        assert result.returncode == 0, result.stderr
+        assert (project / "TODO.md").read_text() == todo
+    else:
+        assert result.returncode == 2
+        assert "item 1" in result.stderr
+        assert f"is {count} characters, the limit is 800" in result.stderr
+        assert "plans/" in result.stderr
+        assert not (project / "TODO.md").exists()
+        assert not (project / "TASK.md").exists()
+
+
+def test_todo_keep_over_an_oversized_file_rejected(project: Path) -> None:
+    """`keep` checks the file as it stands; `clear` over it passes."""
+    existing = "## Remaining\n\n- " + "a" * 900 + "\n"
+    (project / "TODO.md").write_text(existing)
+    result = run_checkpoint(project, handoff_payload(todo={"action": "keep"}))
+    assert result.returncode == 2
+    assert "item 1" in result.stderr
+    assert (project / "TODO.md").read_text() == existing
+    result = run_checkpoint(project, handoff_payload(todo={"action": "clear"}))
+    assert result.returncode == 0, result.stderr
+    assert not (project / "TODO.md").exists()

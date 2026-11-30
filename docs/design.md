@@ -162,6 +162,11 @@ would have collided as numbers. `FR6`, `FR7` and `FR-H` are retired.
 - **FR13** — The task content is bounded: at most 1000 characters of body,
   heading lines not counted, and no list item. A violation is an FR2 error
   naming the count or the line, and where the overflow goes.
+- **FR14** — Each top-level `TODO.md` item, as `_todo_items` delimits it and
+  with whitespace collapsed, is at most 800 characters. The check runs on the
+  body the todo half has after the call, so an oversized item already on disk
+  blocks it. A violation is an FR2 error naming each item, raised before
+  anything is written.
 
 **The driven transition** — argued in
 [Driving the transition](design/driving-the-transition.md).

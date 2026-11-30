@@ -16,7 +16,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
-from typing import NoReturn
+from typing import NamedTuple, NoReturn
 
 
 def _printf_lines(*args: str) -> str:
@@ -34,6 +34,86 @@ def err(field: str, message: str) -> NoReturn:
 # ends or whitespace separates the text. Read by validate_task_shape; matched
 # against a right-stripped line.
 ATX_HEADING = re.compile(r" {0,3}#{1,6}(\s.*)?")
+
+
+class _Item(NamedTuple):
+    """A top-level item of TODO.md: its line range and its section kind."""
+
+    start: int
+    end: int
+    decision: bool
+
+
+def _todo_items(lines: list[str]) -> list[_Item]:
+    """Return the items of TODO.md, in file order.
+
+    An item starts at a list marker at column 0 (`- `, `* `, `+ `, `1. `,
+    `1) `) outside a code fence, and runs to its last non-blank line before the
+    next such line or the next `##` heading. A fence's lines never start an item
+    or a section: they extend the item they sit in.
+    """
+    items: list[_Item] = []
+    decision = False
+    current = False
+    fence = ""
+    for n, line in enumerate(lines):
+        if fence:
+            if _closes(line, fence):
+                fence = ""
+        elif m := _FENCE.match(line):
+            fence = m.group(1)
+        elif _SECTION_HEADING.match(line):
+            heading = line[2:].strip().rstrip(":").strip().lower()
+            decision = heading == "open decisions"
+            current = False
+            continue
+        elif _ITEM_MARKER.match(line):
+            items.append(_Item(n, n + 1, decision))
+            current = True
+            continue
+        if current and line.strip():
+            items[-1] = items[-1]._replace(end=n + 1)
+    return items
+
+
+def over_cap_todo_items(body: str, limit: int) -> list[tuple[int, str, int]]:
+    """Return the top-level items of `body` longer than `limit`, in file order.
+
+    Each is (1-based index among all items, its first 40 characters, its
+    length). An item is as `_todo_items` delimits it; its length is that of its
+    lines joined with every whitespace run collapsed to one space, stripped.
+    """
+    lines = body.split("\n")
+    over: list[tuple[int, str, int]] = []
+    for number, item in enumerate(_todo_items(lines), start=1):
+        text = " ".join("\n".join(lines[item.start : item.end]).split())
+        if len(text) > limit:
+            over.append((number, text[:40], len(text)))
+    return over
+
+
+# A code fence's opening line: its run of backticks or tildes.
+# A backtick fence's info string holds no backtick (CommonMark), so a line
+# opening on an inline code span is not a fence.
+_FENCE = re.compile(r"\s*(`{3,}(?=[^`]*$)|~{3,})")
+
+
+def _closes(line: str, fence: str) -> bool:
+    """Tell whether `line` closes the fence opened by `fence`."""
+    m = _FENCE.match(line)
+    return bool(
+        m
+        and m.group(1)[0] == fence[0]
+        and len(m.group(1)) >= len(fence)
+        and not line[m.end() :].strip()
+    )
+
+
+# A `##` heading line that is not a deeper one.
+_SECTION_HEADING = re.compile(r"##(?!#)(\s|$)")
+
+# A list item's marker at column 0: bullet or ordered.
+_ITEM_MARKER = re.compile(r"([-*+]|\d+[.)]) ")
 
 
 def _resolve_submodule_path(root: str) -> str:

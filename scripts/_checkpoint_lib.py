@@ -322,6 +322,22 @@ def _todo_items(lines: list[str]) -> list[_Item]:
     return items
 
 
+def over_cap_todo_items(body: str, limit: int) -> list[tuple[int, str, int]]:
+    """Return the top-level items of `body` longer than `limit`, in file order.
+
+    Each is (1-based index among all items, its first 40 characters, its
+    length). An item is as `_todo_items` delimits it; its length is that of its
+    lines joined with every whitespace run collapsed to one space, stripped.
+    """
+    lines = body.split("\n")
+    over: list[tuple[int, str, int]] = []
+    for number, item in enumerate(_todo_items(lines), start=1):
+        text = " ".join("\n".join(lines[item.start : item.end]).split())
+        if len(text) > limit:
+            over.append((number, text[:40], len(text)))
+    return over
+
+
 # A code fence's opening line: its run of backticks or tildes.
 # A backtick fence's info string holds no backtick (CommonMark), so a line
 # opening on an inline code span is not a fence.

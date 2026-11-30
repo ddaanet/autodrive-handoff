@@ -64,6 +64,7 @@ def main() -> int:
         planning.plan_task(root, *task_fields),
         planning.plan_todo(root, *todo_fields),
     ]
+    validation.validate_todo_entries(planning.body_after(plans[1]))
     parts = compose_directives(
         skill,
         root,

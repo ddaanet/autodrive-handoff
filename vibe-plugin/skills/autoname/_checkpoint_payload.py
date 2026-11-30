@@ -244,6 +244,34 @@ _LIST_ITEM = re.compile(r"^\s*([-*+]|\d+[.)])\s")
 TASK_BODY_LIMIT = 1000
 
 
+def validate_todo_entries(body: str) -> None:
+    """Reject a todo body holding a top-level item over the character cap.
+
+    `body` is what TODO.md holds after the call. Every over-cap item goes in one
+    error, by index among the items and opening words, with its length, then
+    where its detail goes.
+    """
+    over = lib.over_cap_todo_items(body, TODO_ENTRY_LIMIT)
+    if not over:
+        return
+    facts = "; ".join(
+        f'item {number} ("{opening}") is {length} characters'
+        for number, opening, length in over
+    )
+    lib.err(
+        "todo",
+        f"{facts}, the limit is {TODO_ENTRY_LIMIT} with whitespace collapsed. "
+        "An entry is one item in one paragraph pointing at the file that holds "
+        "its detail: move the entry's detail whole into a new file under plans/ "
+        "and leave the entry as a pointer to it. Split an entry only when it "
+        "holds several items, and trim only verbiage, cutting no fact.",
+    )
+
+
+# Characters in one top-level todo item, whitespace runs collapsed to one space.
+TODO_ENTRY_LIMIT = 800
+
+
 def validate_todo(payload: JSONDict) -> tuple[str, str, str, str]:
     """Return the todo action and its content or old/new strings.
 
