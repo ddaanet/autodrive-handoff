@@ -46,7 +46,8 @@ MEMORY_DIRECTIVE_CLOSING = (
 RELEASE_SENTENCES = (
     "When the request called for a release, the release commit is that commit: "
     "run the release, and commit beforehand only those of these changes it "
-    "would not take. If the release fails and you are not retrying it now, run "
+    "would not take. If the release fails, or never runs because a step above "
+    "failed or was declined, and you are not retrying it now, run "
     "`handoff-checkpoint` again with `without-commit`, `task` for the state as "
     "it now is and the release as an item in `todo`, driving no transition."
 )

@@ -96,6 +96,8 @@ One line each, with the node under `docs/design/` that holds its behaviour.
 - `scripts/report-drive-failure.sh` — `UserPromptSubmit`: failure report,
   sweep, drift note → driving-the-transition.md, queued-prompts.md,
   sessions-sharing-a-root.md
+- `release.manifests` — the further manifests a release bumps →
+  release-infrastructure.md
 - `scripts/check-versions.sh` — the two manifests' version coupling →
   release-infrastructure.md
 - `scripts/write-guard.sh` — `PreToolUse(Write|Edit)`: denies a direct write
@@ -118,7 +120,7 @@ What you are touching → what to read first, under `docs/design/`:
 
 - `checkpoint.py`, `_checkpoint_payload.py`, `_checkpoint_plan.py`,
   `_checkpoint_lib.py`, `write-guard.sh`, `handoff_frame`,
-  the two files, FR1–FR8, FR13, NFR1–NFR3 → `the-write-path.md`
+  the two files, FR1–FR8, FR13, FR14, NFR1–NFR3 → `the-write-path.md`
 - any `skills/*/SKILL.md`, a `skill` value, the `clear`/`compact`/`continue`/
   `commit` fields → `the-skills.md`
 - `hooks/handoff.ts`, `drive-take.sh`, `load-handoff.sh`, `load-compact.sh`,

@@ -180,7 +180,8 @@ def commit_directive(*, memory: bool = False) -> str:
     files because nothing has staged what this call did to them. With `memory`
     owed, the act also names the memory gitlink that `gitlore:commit` staged.
     A request that calls for a release makes the release commit this commit, and
-    a failed release is recorded by running the checkpoint again.
+    a release that failed or never ran is recorded by running the checkpoint
+    again.
     """
     staged = " and the memory gitlink `gitlore:commit` staged" if memory else ""
     sentence = (
@@ -188,7 +189,8 @@ def commit_directive(*, memory: bool = False) -> str:
         f"including any change to `TASK.md` and `TODO.md`{staged}. When the "
         "request called for a release, the release commit is that "
         "commit: run the release, and commit beforehand only those of these "
-        "changes it would not take. If the release fails and you are not "
+        "changes it would not take. If the release fails, or never runs because "
+        "a step above failed or was declined, and you are not "
         "retrying it now, run `checkpoint.py` again with `without-commit`, `task` "
         "for the state as it now is and the release as an item in `todo`."
     )

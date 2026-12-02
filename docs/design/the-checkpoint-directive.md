@@ -28,10 +28,11 @@ condition:
    `gitlore:commit` staged, so the commit carries the pointer too. It then
    covers a request that releases: the release commit is that commit, so the
    agent runs the release and commits beforehand only what the release would
-   not take; if the release fails and is not retried now, it runs the
-   checkpoint again under `without-commit`, with `task` for the state as it now
-   is and the release as a `todo` item,
-   driving no transition (the ports, which drive none, omit that clause);
+   not take; if the release fails, or never runs because a step above, such as
+   the memory commit, failed or was declined, and is not retried now, it runs
+   the checkpoint again under `without-commit`, with `task` for the state as it
+   now is and the release as a `todo` item, driving no transition (the ports,
+   which drive none, omit that clause);
 4. the arming instruction, when the sentinel is held — run
    `handoff-approved`;
 5. the closing line, when it is not — an instruction to end the reply on one
@@ -225,8 +226,8 @@ release commit takes `TASK.md` and `TODO.md` as they are on disk, so a release t
 request runs is a commit the ask implies, and `with-commit` already orders the
 checkpoint before it. What differs is who makes the commit, which only the
 agent can see when it commits, so the commit act carries the release sentence
-instead of a field. A failed release is recorded by running the checkpoint
-again, which rewrites both files and needs no state of its own.
+instead of a field. A release that failed or never ran is recorded by running
+the checkpoint again, which rewrites both files and needs no state of its own.
 
 **A `PreCompact` hook for the memory flush** — `PreCompact(manual)` can
 annotate or block a compaction but cannot run an agent turn, and the flush

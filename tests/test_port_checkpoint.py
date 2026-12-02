@@ -101,8 +101,9 @@ def test_handoff_writes_the_frame_and_names_the_clear(
     assert "make the commit the request called for" in result.stdout
     assert (
         "the release commit is that commit: run the release, and commit beforehand "
-        "only those of these changes it would not take. If the release fails and "
-        "you are not retrying it now, run `checkpoint.py` again with "
+        "only those of these changes it would not take. If the release fails, or "
+        "never runs because a step above failed or was declined, and you are not "
+        "retrying it now, run `checkpoint.py` again with "
         "`without-commit`, `task` for the state as it now is and the release as an "
         "item in `todo`."
     ) in result.stdout
