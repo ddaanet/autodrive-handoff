@@ -68,12 +68,9 @@ The consequences, kept together so the shape reads in one place:
   and commits nothing. Under with-commit the commit act names the memory
   gitlink `gitlore:commit` staged, so the parent commit carries the pointer. A
   mounted `gitlore-memory` submodule is taken to mean the repo uses gitlore:
-  the checkpoint does not detect an install without it. Whether the commit
-  completes depends on the host, below. When a gitlore helper command is not
-  found, the boundary skills have the agent say that the memory changes stay
-  uncommitted and go on to the next part, the commit act without the gitlink;
-  it never commits inside the memory store by hand. A summary awaiting
-  approval still ends the turn.
+  the checkpoint does not detect an install without it. How
+  gitlore's helper commands are reached is gitlore's own: its skills run them
+  by path where the bare name does not resolve.
 
 ## Where the copies live
 
@@ -163,11 +160,10 @@ validation when its file was missing. A direction on the user's own
   found.
 - **Install** is `agy plugin install ./agent-plugin`; the same command is the
   update. The skills register as `autodrive-handoff:<name>`.
-- **gitlore.** Its skills surface under agy under their exact names, but the
-  bare `gitlore-*` helpers they call live in the plugin's `bin/`, which was not
-  found on PATH, so `gitlore:commit` is not expected to complete there. The
-  boundary then goes on with the memory uncommitted, and the README sends the
-  user to commit it from a host where the helpers run, such as Claude Code.
+- **gitlore.** Its skills work under agy under their exact names. The
+  `gitlore-*` helpers are not on PATH, and the skills run them by path from the
+  gitlore plugin's `bin/`. The memory commit may need to run outside agy's
+  terminal sandbox, where `.git` was read-only in the live test.
 - **Verification, live, 2026-12-02**, interactive agy 1.5.21 (Linux), a scratch
   repo with the tree copied to `.agents/plugins/autodrive-handoff/`: both
   includes in the rules at startup, current after an on-disk edit and after an
@@ -182,6 +178,12 @@ validation when its file was missing. A direction on the user's own
   installation and dropped stale files. Live, 2026-12-01: the absent-include
   literal, a 5.7 KB include inlined whole, and SessionStart not firing on
   `/compact`. Docs only: the 24,000-byte and 20,000-token limits.
-- **Not tested:** `autoname` live under agy; `gitlore:commit` end to end
-  under agy; a live run from the installed location (the live run used the
+- **Verification of the memory seam, live, 2026-12-02**, headless `agy -p`
+  1.5.21 over three turns, gitlore 0.16.1 as a workspace copy and no gitlore
+  directory on PATH: the dirty `gitlore-memory` submodule drew the memory
+  directive, the agent loaded `gitlore:commit`, showed its summary and stopped
+  for approval; once approved, the commit landed by the path form, outside the
+  sandbox, and the gitlink was staged.
+- **Not tested:** `autoname` live under agy; the closing line after a memory
+  commit, and with-commit, under agy; gitlore from an installed location; a live run from the installed location (the live run used the
   workspace copy). Detail: `plans/reports/2026-12-01-agy-platform-findings.md`.

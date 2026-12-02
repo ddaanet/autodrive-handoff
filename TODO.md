@@ -1,6 +1,6 @@
 ## Remaining
 
 - Release dev onto main through `/edify:release`, then `just release minor` per its cascade; bumps `handoff` (tag + GH release) and `claude-plugins` (marketplace entry).
-- Build the Codex port (native tree, SessionStart frame hook, Codex marketplace file in claude-plugins) once a claude-plugin-dev release ships the dist build step requested in claude-plugin-dev/inbox/2026-12-01-dist-build-step.md; that release is the trigger.
-- Drop a note in gitlore's inbox: under Codex 0.163.0 and agy 1.5.18 gitlore's skills surface but its bare gitlore-* helpers do not resolve, plugin bin/ is not on PATH on either (evidence: plans/reports/2026-12-01-codex-platform-findings.md section 7, agy report Follow-up probes).
+- Build the Codex port (native tree, SessionStart frame hook, Codex marketplace file in claude-plugins) once a claude-plugin-dev release ships the dist build step requested in claude-plugin-dev/inbox/2026-12-01-dist-build-step.md; that release is the trigger. Its live check includes gitlore:commit through the by-path helper fallback, seen working under agy only.
 - Probe Codex driving in a live TUI: a Stop hook queueing a continuation to its own thread (codex queue --thread), and whether an outside compact or rename shows in the TUI; trigger: the Codex port has landed. Evidence: codex report section 4.
+- Make "handoff and release" work like "handoff and commit": the files are written before the release, as the state after it succeeds, and the release commit carries them. Both boundary skills on the Claude side and in agent-plugin/ need the wording; whether the checkpoint needs a commit value of its own is undecided, propose it first. Brief with my human partner's words: inbox/2026-12-02-handoff-and-release.md.

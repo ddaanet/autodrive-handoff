@@ -394,6 +394,14 @@ I copied gitlore 0.15.0 from Claude Code's plugin cache
     `gitlore-merge`, `gitlore-push` and `gitlore-resolve`, which ship in
     `bin/`. They resolve only if agy puts the plugin's `bin/` on the
     model's PATH.
+
+    > **Corrected at review, 2026-12-02.** "They resolve only if agy puts the
+    > plugin's `bin/` on the model's PATH" missed the fallback in gitlore's own
+    > skills: 0.15.0's and 0.16.1's `commit` skill runs the helper at
+    > `../../bin/gitlore-commit` from the skill's directory when the bare name
+    > does not resolve. That worked live (part 4). That the bare names do not
+    > resolve still stands.
+
   - Installing did not create a shim: `~/.gemini/antigravity-cli/bin` held
     only `agentapi`, and the isolated HOME got no `bin` either.
   - Earlier in this report (§1), a workspace-folder plugin's `bin/` was not
@@ -517,3 +525,25 @@ each a paragraph of its own.
 Not tested: `autoname` live under agy; `gitlore:commit` end to end under agy;
 a live run from the installed location (the live run used the workspace
 copy).
+
+## Follow-up probes, part 4 (2026-12-02)
+
+`gitlore:commit` under agy 1.5.21, `agy -p` over three turns of one
+conversation. The scratch repo had a dirty `gitlore-memory` submodule, the port
+and gitlore 0.16.1 copied to `.agents/plugins/`, and every gitlore directory
+stripped from PATH.
+
+- **The boundary reached the approval.** `autodrive-handoff:handoff` ran the
+  checkpoint, which printed the memory directive. The agent loaded
+  `gitlore:commit`, showed its summary and ended the turn asking for approval.
+- **The bare helper failed, the path form ran.** After "Approved.",
+  `gitlore-commit` gave `command not found` (exit 127). The agent then ran
+  `<plugin>/bin/gitlore-commit`.
+- **agy's terminal sandbox refused the commit.** The path form exited 1:
+  `.git/modules/gitlore-memory/index.lock`: Read-only file system. The agent
+  repeated it with `BypassSandbox`, and it exited 0. The memory commit exists
+  and the gitlink was staged in the parent.
+- **Not observed:** the closing `/clear` line after that commit. The model API
+  returned 503 (no capacity) until the run was cut off.
+
+Not tested: gitlore installed with `agy plugin install`; with-commit under agy.

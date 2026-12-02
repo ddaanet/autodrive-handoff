@@ -37,10 +37,7 @@ session.
   dirty, the boundary's memory directive sends the agent to `gitlore:commit`,
   which shows you a summary and commits on your approval; under with-commit
   the commit carries the memory pointer. The `/clear` or `/compact` line comes
-  only after that commit, so type it when it is shown. Where gitlore's helper
-  commands are not found, the agent tells you the memory changes stay
-  uncommitted and goes on to the commit you asked for, without the memory
-  pointer, and to that line.
+  only after that commit, so type it when it is shown.
 
 ## Mistral Vibe
 
@@ -135,12 +132,11 @@ that line means no file exists, not a failed read.
 
 ### Memory
 
-agy reads no CLAUDE.md. gitlore's skills surface under their exact names, but
-the bare `gitlore-*` helpers they call live in the plugin's `bin/`, which was not
-found on PATH under agy, so `gitlore:commit` is not expected to complete there.
-The memory changes then stay uncommitted in the memory store, and the boundary
-goes on without them. Commit them from a host where gitlore's helpers run, such
-as Claude Code.
+gitlore's skills work under agy, under their exact names. Its `gitlore-*`
+helper commands are not on PATH there, so the skills run them by path, from the
+gitlore plugin's `bin/`. The memory commit may need to run outside agy's
+terminal sandbox: in the live test `.git` was read-only inside it, and the
+approved commit succeeded when the agent repeated it outside.
 
 ### Skills
 
