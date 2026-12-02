@@ -24,7 +24,8 @@ session.
   live in `scripts/` of the installed plugin and a copy ships inside each
   caller skill directory, invoked through the base directory: the directory
   holding the SKILL.md just loaded. `TASK.md` and `TODO.md` keep the Claude
-  plugin's templates and cap (1000 characters of prose).
+  plugin's templates and caps: 1000 characters of prose for the task, 800
+  characters for each `TODO.md` item.
 - **Nothing drives the compaction.** `precompact` flushes memory and
   writes `TASK.md` and `TODO.md`, as `handoff` does, then ends on a
   `/compact` line for you to paste. Its text guides the summary to state the
@@ -37,7 +38,9 @@ session.
   dirty, the boundary's memory directive sends the agent to `gitlore:commit`,
   which shows you a summary and commits on your approval; under with-commit
   the commit carries the memory pointer. The `/clear` or `/compact` line comes
-  only after that commit, so type it when it is shown.
+  only after that commit, so type it when it is shown. A repo that mounts that
+  submodule needs gitlore installed on the host: without it the boundary cannot
+  commit the memory.
 
 The four skills:
 
@@ -55,7 +58,8 @@ turned to `_`), agy as `/autodrive-handoff:<skill>`.
 
 ### Install
 
-1. **Copy the plugin into a plugins directory.**
+1. **Copy the plugin into a plugins directory**, from the root of a clone of
+   this repository.
 
    ```
    rm -rf ~/.vibe/plugins/autodrive-handoff
