@@ -160,10 +160,13 @@ validation when its file was missing. A direction on the user's own
   found.
 - **Install** is `agy plugin install ./agent-plugin`; the same command is the
   update. The skills register as `autodrive-handoff:<name>`.
-- **gitlore.** Its skills work under agy under their exact names. The
-  `gitlore-*` helpers are not on PATH, and the skills run them by path from the
-  gitlore plugin's `bin/`. The memory commit may need to run outside agy's
-  terminal sandbox, where `.git` was read-only in the live test.
+- **gitlore.** Its skills register under agy under their exact names, and
+  `gitlore:commit` is the only one that was run there. `gitlore:resolve`
+  dispatches gitlore's `memory-merger` agent, which `agy plugin validate` says
+  the loader skips. The `gitlore-commit` helper is not on PATH, and the skill
+  runs it by path from the gitlore plugin's `bin/`. The memory commit may need
+  to run outside agy's terminal sandbox, where `.git` was read-only in the live
+  test.
 - **Verification, live, 2026-12-02**, interactive agy 1.5.21 (Linux), a scratch
   repo with the tree copied to `.agents/plugins/autodrive-handoff/`: both
   includes in the rules at startup, current after an on-disk edit and after an

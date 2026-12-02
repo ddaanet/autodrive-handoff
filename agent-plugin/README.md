@@ -132,10 +132,10 @@ that line means no file exists, not a failed read.
 
 ### Memory
 
-gitlore's skills work under agy, under their exact names. Its `gitlore-*`
-helper commands are not on PATH there, so the skills run them by path, from the
-gitlore plugin's `bin/`. The memory commit may need to run outside agy's
-terminal sandbox: in the live test `.git` was read-only inside it, and the
+`gitlore:commit` works under agy, and is the only gitlore skill that was run
+there. The `gitlore-commit` helper is not on PATH, so the skill runs it by path,
+from the gitlore plugin's `bin/`. The memory commit may need to run outside
+agy's terminal sandbox: in the live test `.git` was read-only inside it, and the
 approved commit succeeded when the agent repeated it outside.
 
 ### Skills
