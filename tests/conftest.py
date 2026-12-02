@@ -42,15 +42,24 @@ MEMORY_DIRECTIVE_CLOSING = (
     "summary, and follow it."
 )
 
+# What follows the commit sentence under with-commit, for a request that releases.
+RELEASE_SENTENCES = (
+    "When the request called for a release, the release commit is that commit: "
+    "run the release, and commit beforehand only those of these changes it "
+    "would not take. If the release fails and you are not retrying it now, run "
+    "`handoff-checkpoint` again with `without-commit` and the release as an "
+    "item in `todo`, driving no transition."
+)
+
 # The commit act (with-commit), with memory clean and with memory owed.
 COMMIT_ACT = (
     "Once everything above is done, make the commit the request called for, "
-    "including any change to `TASK.md` and `TODO.md`.\n"
+    "including any change to `TASK.md` and `TODO.md`. " + RELEASE_SENTENCES + "\n"
 )
 COMMIT_ACT_WITH_MEMORY = (
     "Once everything above is done, make the commit the request called for, "
     "including any change to `TASK.md` and `TODO.md` and the memory gitlink "
-    "`gitlore:commit` staged.\n"
+    "`gitlore:commit` staged. " + RELEASE_SENTENCES + "\n"
 )
 
 

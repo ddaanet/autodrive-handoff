@@ -110,6 +110,8 @@ def commit_directive(*, memory: bool = False) -> str:
     or a fresh commit, and the checkpoint does not know which. Names the two
     files because nothing has staged what this call did to them. With `memory`
     owed, the act also names the memory gitlink that `gitlore:commit` staged.
+    A request that calls for a release makes the release commit this commit, and
+    a failed release is recorded by running the checkpoint again.
     """
     if memory:
         sentence = (
@@ -122,6 +124,13 @@ def commit_directive(*, memory: bool = False) -> str:
             "Once everything above is done, make the commit the request called for, "
             "including any change to `TASK.md` and `TODO.md`."
         )
+    sentence += (
+        " When the request called for a release, the release commit is that "
+        "commit: run the release, and commit beforehand only those of these "
+        "changes it would not take. If the release fails and you are not "
+        "retrying it now, run `handoff-checkpoint` again with `without-commit` "
+        "and the release as an item in `todo`, driving no transition."
+    )
     return _printf_lines(sentence)
 
 

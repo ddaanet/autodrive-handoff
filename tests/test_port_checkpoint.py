@@ -99,6 +99,12 @@ def test_handoff_writes_the_frame_and_names_the_clear(
     assert last.index("`/clear`") < last.index("`/rename ")
     assert result.stdout.count("/rename") == 1
     assert "make the commit the request called for" in result.stdout
+    assert (
+        "the release commit is that commit: run the release, and commit beforehand "
+        "only those of these changes it would not take. If the release fails and "
+        "you are not retrying it now, run `checkpoint.py` again with "
+        "`without-commit` and the release as an item in `todo`."
+    ) in result.stdout
 
 
 def test_undecodable_ledger_counts_as_absent(project: Path) -> None:

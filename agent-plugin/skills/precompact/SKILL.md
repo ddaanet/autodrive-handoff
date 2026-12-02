@@ -29,8 +29,11 @@ them has a default: considering the question is the whole contribution.
 **Does the ask imply a commit?** Two answers of equal weight:
 **`with-commit`** — the request this call serves implies a commit, a test
 of interpretation rather than of keywords — and **`without-commit`** — it
-does not. The ask stops at the transition: a commit named on the far side
-of it is not evidence of `with-commit`.
+does not. A release this request runs implies a commit ("precompact and
+release"): run the checkpoint after the release's reviews and fixes, right
+before the command that releases, with both files written for the state after
+it succeeds. The ask stops at the transition: a commit or release named on the
+far side of it is not evidence of `with-commit`.
 
 Then decide the content:
 
@@ -91,7 +94,7 @@ what follows it. Prose. Not a recap.>
   been raised. A listed decision blocks nothing either: work that can proceed
   without the answer is listed as work.
 - **No commit or push status**, and no item saying "commit the work" or "push
-  the branch". A release still owed is an item.
+  the branch". A release still owed is an item, except one this request runs.
 - **At most 800 characters per item, one paragraph.** The checkpoint rejects a
   `TODO.md` holding a top-level item over that, whitespace collapsed, counting
   the items already in the file; text after an item, up to the next item or

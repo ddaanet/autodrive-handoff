@@ -46,12 +46,15 @@ clear. It is `true` only alongside `clear: true`.
 - **`with-commit`** — the request this call serves implies a commit.
   "handoff and commit" does; so do "handoff and amend" and "handoff and
   ci", which contain neither the word nor a substring of it. The test is
-  interpretation, not a keyword.
+  interpretation, not a keyword. A release this request runs implies one
+  ("handoff and release"): run the checkpoint after the release's reviews and
+  fixes, right before the command that releases, with both files written for
+  the state after it succeeds.
 - **`without-commit`** — it does not. What the session learned stands on
   its own.
 
-The ask stops at the transition. A commit named on the far side of it is not
-evidence of `with-commit`: no live session owes it.
+The ask stops at the transition. A commit or release named on the far side of
+it is not evidence of `with-commit`: no live session owes it.
 
 Then decide the content:
 
@@ -115,7 +118,8 @@ follows it. Prose. Not a recap.>
   been raised. A listed decision blocks nothing either: work that can proceed
   without the answer is listed as work.
 - **No commit or push status here either**, and no item saying "commit the
-  work" or "push the branch". A release still owed is an item.
+  work" or "push the branch". A release still owed is an item, except one this
+  request runs.
 - **At most 800 characters per item, one paragraph.** The checkpoint rejects a
   `TODO.md` holding a top-level item over that, whitespace collapsed, counting
   the items already in the file; text after an item, up to the next item or
