@@ -22,7 +22,7 @@ export PLUGIN_DEV_GATE_TOOLS := "bats --version\nshellcheck --version\njq --vers
 # `check-size` (the byte caps, with `size.exempt`) and `check-frontmatter` (each
 # skill's frontmatter is YAML and obeys the field rules) come from the toolkit
 # and run on every call; `check-refs` and `check-size` because they read files
-# no cached gate's inputs cover. `check-versions` (the Vibe manifest equal to
+# no cached gate's inputs cover. `check-versions` (the port manifest equal to
 # the Claude one) is consumer-local and also uncached, so a lone edit of either
 # manifest cannot slip a commit past the coupling; `release` bumps both through
 # `release.manifests`.
@@ -39,7 +39,7 @@ _default:
 precommit: check-plugin check-code check-refs check-size check-frontmatter check-modes check-versions
     @echo "precommit: check-plugin check-code check-refs check-size check-frontmatter check-modes check-versions passed"
 
-# The Vibe manifest equals the Claude one; uncached, cheap
+# The port manifest equals the Claude one; uncached, cheap
 check-versions:
     bash scripts/check-versions.sh
 
@@ -71,10 +71,10 @@ check-code:
     pytest
     record-sentinel
 
-# The Vibe port: canonical scripts/ -> the caller skills' copies (every skill
+# The port tree: canonical scripts/ -> the caller skills' copies (every skill
 # carrying a checkpoint.py).
 # Checkpoints downstream: ruff/format/docformatter read the canonical dir
-# only, and tests/test_vibe_checkpoint.py's copy-identity test fails on a
+# only, and tests/test_port_checkpoint.py's copy-identity test fails on a
 # drifted copy, so a hand edit under agent-plugin/scripts/ re-syncs first.
 sync-checkpoint:
     #!/usr/bin/env bash

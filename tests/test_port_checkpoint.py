@@ -1,4 +1,4 @@
-"""The Vibe checkpoint end to end, and the skill copies' identity.
+"""The port checkpoint end to end, and the skill copies' identity.
 
 Each behavioural test runs skills/<skill>/checkpoint.py through python3 as the
 skill protocol does — payload on stdin, cwd at a throwaway project root — and
@@ -131,7 +131,7 @@ def test_composing_failure_precedes_the_first_write(tmp_path: Path) -> None:
 
 
 def test_every_skill_frontmatter_is_yaml_with_string_name_and_description() -> None:
-    """No gate reads the Vibe skills' frontmatter: parse each as YAML."""
+    """No gate reads the port skills' frontmatter: parse each as YAML."""
     skills = sorted((VIBE / "skills").glob("*/SKILL.md"))
     assert skills
     for skill in skills:

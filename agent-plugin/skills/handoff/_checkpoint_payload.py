@@ -1,7 +1,7 @@
-"""Payload validation for the Vibe checkpoint.
+"""Payload validation for the port checkpoint.
 
 The payload carries no transition flag: `continue`, `clear` and `compact` are
-unknown keys, because nothing under Vibe drives a transition.
+unknown keys, because nothing on either host drives a transition.
 
 Each validate_* function narrows one field of the JSON payload read on
 stdin, or exits 2 through lib.err naming the offending field. validate_task

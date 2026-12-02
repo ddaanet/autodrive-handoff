@@ -1,19 +1,19 @@
 ---
 name: handoff
-description: 'Snapshot the in-progress task and still-open decisions before a `/clear` or new session, so the next one resumes where this left off — the fresh session reads TASK.md and TODO.md before its first reply. Use when the user asks to "save handoff", "save context", "prepare handoff", "prepare clear", "write handoff", "before /clear", "before I clear", "finalize", "wrap up", "I''m done", "/handoff", "handoff", "conversation too long", "continue after clear", "continue in a new session", "clear and continue", "pick this up in a new chat", or otherwise signals an imminent `/clear` or end of task. To compact rather than clear, use the precompact skill.'
+description: 'Snapshot the in-progress task and still-open decisions before a `/clear` or new session, so the next one resumes where this left off — the fresh session opens on TASK.md and TODO.md. Use when the user asks to "save handoff", "save context", "prepare handoff", "prepare clear", "write handoff", "before /clear", "before I clear", "finalize", "wrap up", "I''m done", "/handoff", "handoff", "conversation too long", "continue after clear", "continue in a new session", "clear and continue", "pick this up in a new chat", or otherwise signals an imminent `/clear` or end of task. To compact rather than clear, use the precompact skill.'
 ---
 
 # handoff — Task Snapshot at the Clear Boundary
 
 Preserve the irreducible residual across `/clear`: what was in progress and
 what's still undecided. The fresh session opens on the two files through the
-AGENTS.md loader line — they are the only carrier, and a fact left out of
+project's AGENTS.md — they are the only carrier, and a fact left out of
 them is gone.
 
 `checkpoint.py` does the writes and prints what is left to do. This skill
-decides what goes in them, then follows what it prints. Nothing under Vibe
-runs a `/clear` for you: this skill prepares it and its closing line names
-the command for the user to type.
+decides what goes in them, then follows what it prints. Nothing here can
+type `/clear`: this skill prepares it and its closing line names the
+command for the user to type.
 
 ## Protocol
 
@@ -54,9 +54,9 @@ Then decide the content:
   after the first action, or a task list with open items in play; if so,
   draft it from the todo template below.
 
-The fresh session reads the two files whole (the AGENTS.md loader line), so
-whatever is in them arrives verbatim — and whatever is not in them is lost.
-There is no continuation prompt and no driven transition under Vibe.
+The fresh session gets the two files whole (through the project's
+AGENTS.md), so whatever is in them arrives verbatim — and whatever is not in
+them is lost. There is no continuation prompt and no driven transition.
 
 **Task template:**
 
@@ -119,8 +119,8 @@ follows it. Prose. Not a recap.>
 
 Neither file takes a `#` heading or extra sections.
 
-Then run `<base directory>/checkpoint.py` (Bash) — the skill tool printed the
-base directory when this skill loaded, as
+Then run `<base directory>/checkpoint.py` (Bash) — the base directory is the
+directory holding the SKILL.md just loaded; some hosts print it as
 `Base directory for this skill: <path>` — piping the whole wrap-up as JSON on
 stdin via a heredoc, with the project root as the working directory (a cwd
 inside a submodule such as the memory store would pass the root check and
@@ -161,12 +161,12 @@ exit names the offending field on stderr: fix the payload and retry.
 A `root` error means nothing was written: the cwd was not a project root —
 run the call again from the project root.
 
-The last part is always the closing line. Vibe runs no transition for you:
+The last part is always the closing line. No transition runs for you:
 end the reply on that one line. A part above it that ends the turn on a
 question puts the closing line in the reply after the answer, not in that
 one. It names `/clear` and then `/rename <title>`,
 in that order, which titles the fresh session, the one the frame is for
-(Vibe's `/clear` starts a new conversation, and `/rename` titles whichever
+(`/clear` starts a new conversation, and `/rename` titles whichever
 session is current).
 
 ## Anti-patterns
@@ -179,6 +179,6 @@ session is current).
 - Padding "Current task" to look thorough. Length should track how many
   threads are genuinely in flight, not effort.
 - Submitting `continue`, `clear`, `compact` or any other Claude-only payload
-  key. The schema rejects them: there is no driven transition under Vibe.
+  key. The schema rejects them: there is no driven transition.
 - Paraphrasing the closing line into prose. The user acts on the line
   verbatim: `/clear` is a slash command no agent can type.

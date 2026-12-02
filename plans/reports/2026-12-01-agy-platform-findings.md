@@ -487,3 +487,33 @@ model call. Two model calls were used.
 - An include path that is a directory, or an unreadable file.
 
 Scratch repos `/tmp/claude-1000/agyp1` and `agyp2` are deleted.
+
+## Follow-up probes, part 3 (2026-12-02)
+
+Observed live in an interactive agy 1.5.21 (Linux), in a scratch repo with
+the shared port tree copied to `.agents/plugins/autodrive-handoff/` and an
+`AGENTS.md` holding `@[Task frame](TASK.md)` and `@[Todo list](TODO.md)`,
+each a paragraph of its own.
+
+- **The includes carry the frame.** Both files were in the model's rules at
+  startup. After an on-disk edit, the next turn of the same conversation saw
+  the new content. After an interactive `/clear` in the same process the
+  fresh conversation had the new frame.
+- **`autodrive-handoff:handoff` ran.** The agent read `SKILL.md` by absolute
+  path, ran `checkpoint.py` from that skill directory and ended on the
+  `/clear` then `/rename <title>` line. Typing `/clear`, then `/rename
+  <title>`, titled the fresh conversation.
+- **`autodrive-handoff:precompact` ran.** Its `/compact <direction>` line,
+  pasted, compacted the conversation. agy then answered in the same turn,
+  reading both files from disk and restating the task.
+- **`autodrive-handoff:pending` gave the right list** but read `TODO.md` from
+  disk although the content was already in its rules: its text then knew only
+  Vibe's first-prompt read.
+- **Install, in an isolated HOME.** `agy plugin install ./agent-plugin`
+  reported 4 skills installed to `~/.gemini/config/plugins/autodrive-handoff`.
+  Running the same command again replaced the existing installation and
+  dropped stale files, so the same command is the update.
+
+Not tested: `autoname` live under agy; `gitlore:commit` end to end under agy;
+a live run from the installed location (the live run used the workspace
+copy).

@@ -28,11 +28,13 @@ you type nothing.
 /plugin install autodrive-handoff@ddaanet
 ```
 
-**Mistral Vibe:** the same boundaries ship as a native Vibe plugin, in-repo
-under `agent-plugin/` — not installed by this marketplace entry; copy that
-directory into `~/.vibe/plugins/`, and add one AGENTS.md line
-(`agent-plugin/README.md` has the two steps). The transitions are prepared,
-not driven: the user types the `/clear` or pastes the `/compact` line.
+**Mistral Vibe and agy:** the same boundaries ship as a native plugin for
+both, in-repo under `agent-plugin/` — not installed by this marketplace entry;
+Vibe takes a copy of that directory in `~/.vibe/plugins/`, agy runs
+`agy plugin install ./agent-plugin`, and each reads the frame through the
+project's AGENTS.md (`agent-plugin/README.md` has the steps). The transitions
+are prepared, not driven: the user types the `/clear` or pastes the `/compact`
+line.
 
 ## Use it
 

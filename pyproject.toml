@@ -50,8 +50,8 @@ wrap-descriptions = 80
 
 [tool.ruff]
 # scripts/, tests/ and agent-plugin/scripts/ hold all the Python; everything
-# else is shell/markdown. The Vibe port's skill-directory copies are checked
-# only through the copy-identity test (tests/test_vibe_checkpoint.py): mypy
+# else is shell/markdown. The port tree's skill-directory copies are checked
+# only through the copy-identity test (tests/test_port_checkpoint.py): mypy
 # and ty cannot take them — three directories of flat modules with the same
 # names, and the bare sibling imports resolve to whichever dir is on the
 # path, so forked binaries would type-check against the Claude originals.

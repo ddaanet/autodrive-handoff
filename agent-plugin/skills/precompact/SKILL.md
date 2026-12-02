@@ -6,7 +6,7 @@ description: 'Put the open work on disk before a `/compact`, so the compaction h
 # precompact — Open Work on Disk at the Compact Boundary
 
 Compaction paraphrases the conversation; disk survives it untouched. So:
-put what matters on disk before it runs. Under Vibe nothing can run
+put what matters on disk before it runs. Nothing here can type
 `/compact` for you: this skill flushes memory, writes `TASK.md` and
 `TODO.md`, and its closing line hands the user a `/compact` line to paste.
 
@@ -106,8 +106,8 @@ what follows it. Prose. Not a recap.>
 Neither file takes a `#` heading or extra sections. There is no `rename`
 field at this boundary.
 
-Then run `<base directory>/checkpoint.py` (Bash) — the skill tool printed the
-base directory when this skill loaded, as
+Then run `<base directory>/checkpoint.py` (Bash) — the base directory is the
+directory holding the SKILL.md just loaded; some hosts print it as
 `Base directory for this skill: <path>` — piping the whole call as JSON on
 stdin via a heredoc, with the project root as the working directory (a cwd
 inside a submodule such as the memory store would pass the root check and
@@ -147,7 +147,7 @@ exit names the offending field on stderr: fix the payload and retry.
 A `root` error means nothing was written: the cwd was not a project root —
 run the call again from the project root.
 
-The last part is always the closing line. Vibe runs no transition for you:
+The last part is always the closing line. No transition runs for you:
 end the reply on that line, so the user reads the `/compact` line to paste —
 and pastes it. A part above it that ends the turn on a question puts the
 closing line in the reply after the answer, not in that one.
@@ -158,7 +158,7 @@ checkpoint call, and its output is one part, naming the line to end on.
 ## Anti-patterns
 
 - Submitting `continue`, `clear` or `compact`. There is no driven
-  transition under Vibe; the checkpoint rejects them.
+  transition; the checkpoint rejects them.
 - A `rename` field in the checkpoint payload. A title is autoname's, and
   the checkpoint rejects the key here.
 - Reading `TASK.md`, `TODO.md`, or any other project file "to check"

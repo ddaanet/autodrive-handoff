@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Shared helpers for the Vibe checkpoint.
+"""Shared helpers for the port checkpoint.
 
 The gitlore memory directives, the commit act, the rename directive and the
 closing directive, the last two written for a boundary the *user* carries out:
-nothing under Vibe can type `/clear` or `/rename`.
+nothing here can type `/clear` or `/rename`.
 
 Each directive function returns its directive text, or "" when silent; the
 caller decides whether to print it. `err` is the one exit for a schema or write-
@@ -202,10 +202,9 @@ def commit_directive(*, memory: bool = False) -> str:
 def rename_directive(title: str) -> str:
     """Return the rename act for autoname.
 
-    Vibe has no drive to submit `/rename` at turn end, so the title crosses only
-    as a line the user acts on. Under handoff the title rides the closing line
-    instead, after its `/clear`, so the order the user types in is the order
-    printed.
+    Nothing drives a `/rename` at turn end, so the title crosses only as a line
+    the user acts on. Under handoff the title rides the closing line instead,
+    after its `/clear`, so the order the user types in is the order printed.
     """
     return _printf_lines(
         f'Session title decided: "{title}".',
@@ -221,13 +220,13 @@ def closing_directive(skill: str, title: str = "") -> str:
     precompact the line carries the `/compact` command, with its direction, for
     the user to paste: the code span holds the command alone, so it is copied
     paste-ready. Under handoff the line also carries the session title as
-    `/rename`, after the `/clear`: that order titles the fresh session (Vibe's
-    `/clear` starts a new conversation, and `/rename` titles whichever is
-    current). The lead "Once everything above is done" anchors it, as it does
-    the commit act, so the line is not appended to a reply still asking for the
-    memory directive's approval: with no hold under Vibe, that anchor is what
-    keeps the user from being shown the command before the memory commit is
-    approved and made.
+    `/rename`, after the `/clear`: that order titles the fresh session (`/clear`
+    starts a new conversation, and `/rename` titles whichever is current).
+    The lead "Once everything above is done" anchors it, as it does the commit
+    act, so the line is not appended to a reply still asking for the memory
+    directive's approval: with no hold on the ports, that anchor is what keeps
+    the user from being shown the command before the memory commit is approved
+    and made.
     """
     if skill not in ("handoff", "precompact"):
         raise ValueError(skill)
@@ -249,7 +248,7 @@ def closing_directive(skill: str, title: str = "") -> str:
 
 
 # The argument of the pasted /compact: Vibe appends it to its builtin summary
-# request. One line, no backticks.
+# request; agy takes the same argument. One line, no backticks.
 COMPACT_DIRECTION = (
     "TASK.md and TODO.md survive this compaction on disk and are the task"
     " frame: do not reproduce them. State the current task and its next action"

@@ -245,7 +245,7 @@ Entries grow by accretion: a done-log, evidence restated beside its pointer,
 several follow-ups in one entry, resume state. Over every version of `TODO.md`
 in 22 checkouts (1,819 entries), the median entry is 246 characters, p90 655,
 p95 948, and 7% run over 800; entries over 1,000 have a median of 6 versions against 2.
-The Vibe fork carries the same check.
+The port fork carries the same check.
 
 ## What is guarded
 

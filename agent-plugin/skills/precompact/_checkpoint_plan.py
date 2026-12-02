@@ -1,4 +1,4 @@
-"""Plan layer for the Vibe checkpoint.
+"""Plan layer for the port checkpoint.
 
 Resolves each half of the wrap-up, the task and the todo, to a `FilePlan` before
 anything is written, so every payload failure surfaces while the plans are being

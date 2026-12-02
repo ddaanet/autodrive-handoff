@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Vibe handoff-checkpoint: the one write path at the clear/compact boundary.
+"""Port handoff-checkpoint: the one write path at the clear/compact boundary.
 
 Reads a JSON payload on stdin, validates it against the schema (a violation
 exits 2 naming the offending field on stderr), applies the task/todo tagged
@@ -7,21 +7,21 @@ union — content, or an object naming an action — to `TASK.md` and `TODO.md` 
 the cwd, and prints the directive output. `handoff` and `precompact` carry
 `task` and `todo` alike.
 
-The Vibe port of the Claude plugin's scripts/checkpoint.py: the sentinel, its
-lock, the hold predicate and the session-owner identity all drop, because the
-mod that read the sentinel cannot run under Vibe and nothing drives a
-continuation. So the payload schema loses `continue`, and where the Claude
-checkpoint armed a transition this one only writes the frame and ends with the
-instruction naming what the user types (`/clear`, `/compact`, `/rename`). The
-root is the cwd — Vibe has no PreToolUse hook to inject HANDOFF_ROOT — guarded
-by a run-from-the-project-root check, which autoname skips: it writes nothing.
-The memory directive is the only seam left to other machinery.
+The Vibe and agy port of the Claude plugin's scripts/checkpoint.py: the
+sentinel, its lock, the hold predicate and the session-owner identity all drop,
+because the mod that read the sentinel cannot run on either host and nothing
+drives a continuation. So the payload schema loses `continue`, and where the
+Claude checkpoint armed a transition this one only writes the frame and ends
+with the instruction naming what the user types (`/clear`, `/compact`,
+`/rename`). The root is the cwd — no hook injects HANDOFF_ROOT here — guarded by
+a run-from-the-project-root check, which autoname skips: it writes nothing. The
+memory directive is the only seam left to other machinery.
 
 Validating the payload lives in _checkpoint_payload.py, resolving the two halves
 to file plans and applying them in _checkpoint_plan.py, and the directive texts
 in _checkpoint_lib.py. The same four files ship inside each caller skill
 directory (handoff, precompact, autoname); `just sync-checkpoint` copies them
-from here, and tests/test_vibe_checkpoint.py asserts the copies identical, so
+from here, and tests/test_port_checkpoint.py asserts the copies identical, so
 this directory is the one that gets edited.
 """
 
@@ -114,7 +114,7 @@ def compose_directives(
     ledger, and omitted), then the commit act (present only under
     "with-commit", naming the memory gitlink when memory is owed), then the
     closing line — always last; under handoff it carries the title. Nothing
-    holds under Vibe: the memory approval ends a turn, and the anchored commit
+    holds on the ports: the memory approval ends a turn, and the anchored commit
     act and closing line wait for it.
     """
     memory = lib.memory_directive(str(root))

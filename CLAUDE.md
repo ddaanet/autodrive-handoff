@@ -106,9 +106,9 @@ One line each, with the node under `docs/design/` that holds its behaviour.
 - `tests/gen_mod_fixtures.py` — renders `tests/mod/fixtures.ts` from
   `tests/mod/fixtures/*.json`
 - `plugin-dev/` — vendored toolkit, read-only → release-infrastructure.md
-- `agent-plugin/` — the native Vibe port: skills with the forked write path in
+- `agent-plugin/` — the Vibe and agy port: skills with the forked write path in
   `scripts/` and copies in the caller skills (`just sync-checkpoint`) →
-  vibe-port.md
+  agent-ports.md
 - `.envrc` — activates the venv and pulls in `~/code/.envrc`
 - `.claude/rules/` — editing conventions, each scoped by its `paths:`
 
@@ -134,7 +134,7 @@ What you are touching → what to read first, under `docs/design/`:
 - `worktree_root.py`, `handoff_root_read`, `inject-checkpoint-root.sh`,
   `session-pointer.sh`, `HANDOFF_ROOT` → `scoping.md`
 - `agent-plugin/`, its schema fork, the pasted `/compact` direction, the
-  AGENTS.md loader line, `sync-checkpoint` → `vibe-port.md`
+  AGENTS.md loader line, `sync-checkpoint` → `agent-ports.md`
 - `plugin-dev/`, `release.just`, `$MARKETPLACE_DIR`, `check-versions.sh` →
   `release-infrastructure.md`
 - weighing or adding a standing call → `decisions.md`; re-proposing something
