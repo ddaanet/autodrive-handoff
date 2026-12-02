@@ -21,7 +21,7 @@ command for the user to type.
 
 If durable learnings surfaced this session, write them now through the
 `gitlore:memory-writing` skill. Skip if nothing durable surfaced, or if the
-repo mounts no memory store — do not force. Commit nothing in this step: `checkpoint.py`'s output says when and how.
+repo mounts no memory store — do not force. Commit no memory in this step: `checkpoint.py`'s output says when and how.
 Nothing else comes before `checkpoint.py`, except that a release this request
 runs does its work up to the releasing command first.
 

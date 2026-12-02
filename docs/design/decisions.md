@@ -29,7 +29,8 @@ yet done, which is what a reader of the trail is looking for. They are tracked
 the ordinary way, in the project root: a pending-work list is a `TODO.md`
 like any other, and a project that already has one shares it. Nothing stages
 them, so the commit that follows a checkpoint carries them because the commit
-act names them, and a release refuses while either is dirty.
+act names them, and the toolkit's release commit takes both as they are on
+disk.
 2026-07-23 Overflow deserves the same persistence,
 2026-10-11 TASK.md and TODO.md move to the root
 
@@ -249,13 +250,15 @@ the fix; a hook blocking Read/Bash/Grep between the skill's invocation and
 the checkpoint was not built, and is the next escalation if wording proves
 insufficient, not further wording tweaks.
 
-Memory work is the one step that precedes the checkpoint (on the ports,
-through `gitlore:memory-writing`). It is the
+Memory work is the skill's one step that precedes the checkpoint (on the ports,
+through `gitlore:memory-writing`). A release the request runs also does its
+reviews and fixes first, before anything is decided, because the files record
+the state after it succeeds. Memory work is the
 step before the deciding one, the skill's first,
 and nothing in it waits on
 a decision — how memory is written is gitlore's rule in every mode, so the
 commit answer does not set its tense. It still precedes the checkpoint
-call, whose memory directive keys on a dirty submodule. Nothing outside that memory work is
+call, whose memory directive keys on a dirty submodule. The skill has nothing outside that memory work
 read, not even the plugin's own files: a reference file both skills read on
 every call is rejected (see
 [rejected alternatives](rejected-alternatives.md)). The task and todo

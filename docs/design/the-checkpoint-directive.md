@@ -29,7 +29,8 @@ condition:
    covers a request that releases: the release commit is that commit, so the
    agent runs the release and commits beforehand only what the release would
    not take; if the release fails and is not retried now, it runs the
-   checkpoint again under `without-commit` with the release as a `todo` item,
+   checkpoint again under `without-commit`, with `task` for the state as it now
+   is and the release as a `todo` item,
    driving no transition (the ports, which drive none, omit that clause);
 4. the arming instruction, when the sentinel is held — run
    `handoff-approved`;

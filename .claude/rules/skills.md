@@ -21,7 +21,8 @@ Behaviour lives in `docs/design/the-skills.md`; read it first.
   follows the printed text. The check is that
   `grep -n 'gitlore:commit\|handoff-approved' skills/*/SKILL.md` stays empty.
 - At a boundary skill, only the memory writes may precede the one
-  `handoff-checkpoint` call. Nothing is read: no project state, `TASK.md`
+  `handoff-checkpoint` call, except that a release the request runs does its
+  work up to the releasing command first. The skill has nothing read: no project state, `TASK.md`
   and `TODO.md` included. A reference file read on every call is not an
   option; the templates are inline. `precompact` carries no `rename`; the
   schema forbids it there.
