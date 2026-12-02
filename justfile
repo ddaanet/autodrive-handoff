@@ -56,12 +56,12 @@ check-plugin:
     record-sentinel
 
 # The Python files docformatter checks (ruff takes its own include from pyproject.toml).
-python_files := "scripts/*.py tests/*.py vibe-plugin/scripts/*.py"
+python_files := "scripts/*.py tests/*.py agent-plugin/scripts/*.py"
 
 # Python lint + type checks and the bats + pytest suites; skipped while its inputs are unchanged
 check-code:
     #!{{ plugin_dev_gate_prolog }}
-    sentinel-guard check-code .gitignore bin hooks scripts tests pyproject.toml uv.lock vibe-plugin/scripts vibe-plugin/skills
+    sentinel-guard check-code .gitignore bin hooks scripts tests pyproject.toml uv.lock agent-plugin/scripts agent-plugin/skills
     ruff check
     ruff format --check
     docformatter --check {{ python_files }}
@@ -75,17 +75,17 @@ check-code:
 # carrying a checkpoint.py).
 # Checkpoints downstream: ruff/format/docformatter read the canonical dir
 # only, and tests/test_vibe_checkpoint.py's copy-identity test fails on a
-# drifted copy, so a hand edit under vibe-plugin/scripts/ re-syncs first.
-sync-vibe:
+# drifted copy, so a hand edit under agent-plugin/scripts/ re-syncs first.
+sync-checkpoint:
     #!/usr/bin/env bash
     set -euo pipefail
-    mods=(vibe-plugin/scripts/*.py)
+    mods=(agent-plugin/scripts/*.py)
     skills=0
-    for target in vibe-plugin/skills/*/checkpoint.py; do
+    for target in agent-plugin/skills/*/checkpoint.py; do
         cp "${mods[@]}" "$(dirname "$target")/"
         skills=$((skills + 1))
     done
-    echo "sync-vibe: copied ${#mods[@]} modules into $skills skills"
+    echo "sync-checkpoint: copied ${#mods[@]} modules into $skills skills"
 
 # `claude plugin validate --strict`, minus two findings that cannot be fixed,
 # each dropped only on the entry whose `file` is the one it belongs to: the

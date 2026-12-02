@@ -13,11 +13,11 @@ themselves.
    ```
    rm -rf ~/.vibe/plugins/autodrive-handoff
    mkdir -p ~/.vibe/plugins
-   cp -R vibe-plugin ~/.vibe/plugins/autodrive-handoff
+   cp -R agent-plugin ~/.vibe/plugins/autodrive-handoff
    ```
 
    The `rm -rf` makes the same three lines the update: without it, a
-   second `cp -R` nests `vibe-plugin/` inside the old install.
+   second `cp -R` nests `agent-plugin/` inside the old install.
 
    (`.vibe/plugins/` in a trusted project works too; there it wins over the
    user scope on name collisions.) Run `/reload-plugins` in a running

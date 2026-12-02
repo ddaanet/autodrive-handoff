@@ -15,9 +15,9 @@ teardown() {
 
 write_manifests() {
     local claude="$1" vibe="$2"
-    mkdir -p "$ROOT/.claude-plugin" "$ROOT/vibe-plugin"
+    mkdir -p "$ROOT/.claude-plugin" "$ROOT/agent-plugin"
     printf '{"version": "%s"}\n' "$claude" > "$ROOT/.claude-plugin/plugin.json"
-    printf '{"version": "%s"}\n' "$vibe" > "$ROOT/vibe-plugin/plugin.json"
+    printf '{"version": "%s"}\n' "$vibe" > "$ROOT/agent-plugin/plugin.json"
 }
 
 expect_equal() {
@@ -31,7 +31,7 @@ expect_refused() {
     write_manifests "$1" "$2"
     run bash scripts/check-versions.sh "$ROOT"
     [ "$status" -eq 1 ]
-    [[ "$output" == *"$ROOT/.claude-plugin/plugin.json $1, $ROOT/vibe-plugin/plugin.json $2"* ]]
+    [[ "$output" == *"$ROOT/.claude-plugin/plugin.json $1, $ROOT/agent-plugin/plugin.json $2"* ]]
 }
 
 @test "equal manifests pass, naming both versions" {
@@ -74,7 +74,7 @@ expect_refused() {
     printf '{"version": "1.2.3"}\n' > "$ROOT/.claude-plugin/plugin.json"
     run bash scripts/check-versions.sh "$ROOT"
     [ "$status" -eq 1 ]
-    [[ "$output" == *"missing $ROOT/vibe-plugin/plugin.json"* ]]
+    [[ "$output" == *"missing $ROOT/agent-plugin/plugin.json"* ]]
 }
 
 @test "an empty .version is refused" {

@@ -268,7 +268,7 @@ instruction so the transition is released only once it has landed.
 
 **No lag at the tag.** The plugin ships two manifests for the same plugin, the
 Claude manifest (`.claude-plugin/plugin.json`) and the native Vibe manifest
-(`vibe-plugin/plugin.json`), with different inventories. A tag carrying a Vibe
+(`agent-plugin/plugin.json`), with different inventories. A tag carrying a Vibe
 manifest one release behind loses which tag every Vibe skill copy shipped
 under. My human partner: "no lag by one, that's nonsense", and "vibe and
 claude plugins are interdependant but separate": separate manifests and
@@ -276,7 +276,7 @@ release acts (tag + GH release + marketplace bump for the Claude surface only;
 Vibe has no marketplace), one version at the tag.
 
 The release bumps both manifests: the committed `release.manifests` lists
-`vibe-plugin/plugin.json`, and the toolkit's `release` writes the new version
+`agent-plugin/plugin.json`, and the toolkit's `release` writes the new version
 into it and `.claude-plugin/plugin.json` in the one commit it tags, refusing
 beforehand a listed manifest that differs (`plugin-dev/manual/release-manifests.md`).
 `check-versions` (uncached, in `precommit`) requires equality, so a hand edit

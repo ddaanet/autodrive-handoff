@@ -3,8 +3,8 @@
 Each behavioural test runs skills/<skill>/checkpoint.py through python3 as the
 skill protocol does — payload on stdin, cwd at a throwaway project root — and
 asserts the writes and the directive output. The copy-identity test is the sync
-guard: an edit lands in vibe-plugin/scripts/ and reaches the caller skills
-through `just sync-vibe`; a drifted copy fails here.
+guard: an edit lands in agent-plugin/scripts/ and reaches the caller skills
+through `just sync-checkpoint`; a drifted copy fails here.
 """
 
 from __future__ import annotations
@@ -23,8 +23,8 @@ from conftest import dirty_memory, make_gitlore_repo, make_repo
 # The repo top level, as check-size reserves for the toolkit: the tests run
 # from anywhere pytest plants them, so resolve against this file's location.
 REPO = Path(__file__).resolve().parent.parent
-VIBE = REPO / "vibe-plugin"
-# Derived from the tree, as the `sync-vibe` recipe derives its targets: the
+VIBE = REPO / "agent-plugin"
+# Derived from the tree, as the `sync-checkpoint` recipe derives its targets: the
 # skills carrying a checkpoint.py, and the canonical modules they copy.
 SKILL_DIRS = tuple(
     sorted(p.parent.name for p in (VIBE / "skills").glob("*/checkpoint.py"))
@@ -66,7 +66,7 @@ def project(tmp_path: Path) -> Path:
 
 
 def test_copies_are_identical_to_the_canonical_scripts() -> None:
-    """The sync guard: every skill module copy matches vibe-plugin/scripts."""
+    """The sync guard: every skill module copy matches agent-plugin/scripts."""
     assert SKILL_DIRS
     assert MODULES
     for skill_dir in SKILL_DIRS:
@@ -75,7 +75,7 @@ def test_copies_are_identical_to_the_canonical_scripts() -> None:
             assert copy.is_file(), f"missing copy: skills/{skill_dir}/{module}"
             assert copy.read_bytes() == (VIBE / "scripts" / module).read_bytes(), (
                 f"skills/{skill_dir}/{module} drifted from scripts/{module};"
-                " run `just sync-vibe`"
+                " run `just sync-checkpoint`"
             )
 
 

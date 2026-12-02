@@ -20,9 +20,9 @@ The memory directive is the only seam left to other machinery.
 Validating the payload lives in _checkpoint_payload.py, resolving the two halves
 to file plans and applying them in _checkpoint_plan.py, and the directive texts
 in _checkpoint_lib.py. The same four files ship inside each caller skill
-directory (handoff, precompact, autoname); `just sync-vibe` copies them from
-here, and tests/test_vibe_checkpoint.py asserts the copies identical, so this
-directory is the one that gets edited.
+directory (handoff, precompact, autoname); `just sync-checkpoint` copies them
+from here, and tests/test_vibe_checkpoint.py asserts the copies identical, so
+this directory is the one that gets edited.
 """
 
 from __future__ import annotations

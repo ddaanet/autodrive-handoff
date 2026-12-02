@@ -36,10 +36,10 @@ toolkit, vendored at `plugin-dev/` via `git subtree`. Rationale:
 
 ## The Vibe surface and the coupled version
 
-The native Vibe tree (`vibe-plugin/`) is part of the same plugin, but the
+The native Vibe tree (`agent-plugin/`) is part of the same plugin, but the
 two surfaces are interdependent and separate: each has its own manifest, and
 the tag must carry both at one version. The committed `release.manifests` at
-the repo root lists `vibe-plugin/plugin.json`, so `just release <tier>`
+the repo root lists `agent-plugin/plugin.json`, so `just release <tier>`
 writes the new version into it and `.claude-plugin/plugin.json` in the one
 commit it tags, and `just resume-release` re-checks them; the release refuses
 beforehand a listed manifest whose `.version` differs from the Claude one

@@ -106,8 +106,8 @@ One line each, with the node under `docs/design/` that holds its behaviour.
 - `tests/gen_mod_fixtures.py` — renders `tests/mod/fixtures.ts` from
   `tests/mod/fixtures/*.json`
 - `plugin-dev/` — vendored toolkit, read-only → release-infrastructure.md
-- `vibe-plugin/` — the native Vibe port: skills with the forked write path in
-  `scripts/` and copies in the caller skills (`just sync-vibe`) →
+- `agent-plugin/` — the native Vibe port: skills with the forked write path in
+  `scripts/` and copies in the caller skills (`just sync-checkpoint`) →
   vibe-port.md
 - `.envrc` — activates the venv and pulls in `~/code/.envrc`
 - `.claude/rules/` — editing conventions, each scoped by its `paths:`
@@ -133,8 +133,8 @@ What you are touching → what to read first, under `docs/design/`:
   `with-commit`, the gitlore seam, FR9, FR12 → `the-checkpoint-directive.md`
 - `worktree_root.py`, `handoff_root_read`, `inject-checkpoint-root.sh`,
   `session-pointer.sh`, `HANDOFF_ROOT` → `scoping.md`
-- `vibe-plugin/`, its schema fork, the pasted `/compact` direction, the
-  AGENTS.md loader line, `sync-vibe` → `vibe-port.md`
+- `agent-plugin/`, its schema fork, the pasted `/compact` direction, the
+  AGENTS.md loader line, `sync-checkpoint` → `vibe-port.md`
 - `plugin-dev/`, `release.just`, `$MARKETPLACE_DIR`, `check-versions.sh` →
   `release-infrastructure.md`
 - weighing or adding a standing call → `decisions.md`; re-proposing something
@@ -167,7 +167,7 @@ What you are touching → what to read first, under `docs/design/`:
 - `version-guard.sh` (wired in `.claude/settings.json`) refuses agent edits
   that change `plugin.json`'s `.version`; `check-versions` in the gate
   couples the Claude and Vibe manifests (`.claude-plugin/plugin.json`,
-  `vibe-plugin/plugin.json`), and `release` bumps both through
+  `agent-plugin/plugin.json`), and `release` bumps both through
   `release.manifests` (`docs/design/release-infrastructure.md`).
 - A design change rewrites the design prose it invalidates, in the same
   commit; the commit body says why it changed.

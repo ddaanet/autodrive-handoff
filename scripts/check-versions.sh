@@ -15,7 +15,7 @@ set -euo pipefail
 main() {
     local root="${1:-.}"
     local claude_manifest="$root/.claude-plugin/plugin.json"
-    local vibe_manifest="$root/vibe-plugin/plugin.json"
+    local vibe_manifest="$root/agent-plugin/plugin.json"
     local claude_version vibe_version
 
     # A failing read_version runs in the command substitution, where fail's

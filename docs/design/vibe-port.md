@@ -5,7 +5,7 @@ mechanism-shaped by the portability findings (`memory/vibe-plugin-portability.md
 verified against mistral-vibe 3.0.1): Vibe's hook surface is
 `post_agent`/`pre_tool`/`post_tool` only — no SessionStart, no Stop, no
 PreCompact — and its Claude-format adapter refuses executable scripts, so the
-mod cannot run in any form. The port is `vibe-plugin/`, a separate tree: four
+mod cannot run in any form. The port is `agent-plugin/`, a separate tree: four
 skills, one write path, one AGENTS.md line. Vibe plugins cannot execute a
 prompt or drive a transition: `/clear`, `/compact` and a continuation are not
 supported by the platform, so the mechanics are the simple ones.
@@ -15,7 +15,7 @@ supported by the platform, so the mechanics are the simple ones.
 The write path ports; everything that ordered a transition around it drops.
 The consequences, kept together so the shape reads in one place:
 
-- **The write path is `vibe-plugin/scripts/checkpoint.py`** and its three
+- **The write path is `agent-plugin/scripts/checkpoint.py`** and its three
   `_checkpoint_*` siblings. The payload schema loses `continue`, `clear` and
   `compact`: it carries no transition flag, because nothing drives a
   transition and the closing line is the same either way; each key is refused
@@ -35,7 +35,7 @@ The consequences, kept together so the shape reads in one place:
 - **The frame is read, not injected.** One AGENTS.md line replaces the
   SessionStart loaders and arrives whole (verbatim splice, no cut, no
   `persisted-output` wrapper); the `pending` skill assumes that read. The
-  line ships in `vibe-plugin/README.md` for consumer projects; this repo's own
+  line ships in `agent-plugin/README.md` for consumer projects; this repo's own
   `AGENTS.md` is the ddaanet-flavoured instance of it (the frame files plus
   the memory entry-points, directed 2026-11-23).
 - **No sentinel, no lock, no hold, no `handoff-approved`, no write guard.**
@@ -71,7 +71,7 @@ The consequences, kept together so the shape reads in one place:
 
 ## Where the copies live
 
-The canonical Python is `vibe-plugin/scripts/`; `just sync-vibe` copies the
+The canonical Python is `agent-plugin/scripts/`; `just sync-checkpoint` copies the
 four modules into the three caller skills (`handoff`, `precompact`,
 `autoname`; `autoname` runs from any directory, with no project root required), and each skill invokes the copy through the base directory the
 skill tool prints — the frame's decided invocation. The copies are not a
@@ -106,11 +106,11 @@ those costs.
 
 ## Install and verification status
 
-Install is copy-plus-one-config-step, in `vibe-plugin/README.md`. Verified
+Install is copy-plus-one-config-step, in `agent-plugin/README.md`. Verified
 2026-11-23 under 3.0.1 source and the test suite: the end-to-end checkpoint
 (payload on stdin from a skill-directory path), the schema fork, and
 gitlore's alias naming. Verified live 2026-11-28 (Vibe 3.0.1, headless
-`vibe --trust -p` in a clone of this repo, a fresh copy of `vibe-plugin/`
+`vibe --trust -p` in a clone of this repo, a fresh copy of `agent-plugin/`
 under a separate `VIBE_HOME`): `/autodrive_handoff:handoff` resolved under
 that slash-menu spelling, the skill ran `checkpoint.py` from its own
 directory, the dirty `gitlore-memory` submodule drew the memory directive,
