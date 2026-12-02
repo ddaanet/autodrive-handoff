@@ -47,8 +47,8 @@ RELEASE_SENTENCES = (
     "When the request called for a release, the release commit is that commit: "
     "run the release, and commit beforehand only those of these changes it "
     "would not take. If the release fails and you are not retrying it now, run "
-    "`handoff-checkpoint` again with `without-commit` and the release as an "
-    "item in `todo`, driving no transition."
+    "`handoff-checkpoint` again with `without-commit`, `task` for the state as "
+    "it now is and the release as an item in `todo`, driving no transition."
 )
 
 # The commit act (with-commit), with memory clean and with memory owed.

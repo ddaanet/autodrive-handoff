@@ -103,7 +103,8 @@ def test_handoff_writes_the_frame_and_names_the_clear(
         "the release commit is that commit: run the release, and commit beforehand "
         "only those of these changes it would not take. If the release fails and "
         "you are not retrying it now, run `checkpoint.py` again with "
-        "`without-commit` and the release as an item in `todo`."
+        "`without-commit`, `task` for the state as it now is and the release as an "
+        "item in `todo`."
     ) in result.stdout
 
 

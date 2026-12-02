@@ -219,10 +219,8 @@ gitlore seam must preserve both halves.
 and a slash-command name is not the question; a default is the answer given
 by an agent that has not thought about it, and thinking about it is the
 entire contribution. A third mode value would branch identically and only
-rename a shade of prose.
-
-**A third mode value for a request that releases** — the toolkit's release
-commit takes `TASK.md` and `TODO.md` as they are on disk, so a release the
+rename a shade of prose. That holds for a request that releases: the toolkit's
+release commit takes `TASK.md` and `TODO.md` as they are on disk, so a release the
 request runs is a commit the ask implies, and `with-commit` already orders the
 checkpoint before it. What differs is who makes the commit, which only the
 agent can see when it commits, so the commit act carries the release sentence

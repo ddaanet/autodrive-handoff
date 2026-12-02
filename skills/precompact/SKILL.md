@@ -16,7 +16,8 @@ itself, and the prompt that resumes the work on the far side.
 
 If durable learnings surfaced this session, write them to auto-memory now.
 Skip if nothing durable surfaced — do not force. These writes are the only
-tool calls allowed before `handoff-checkpoint`.
+tool calls allowed before `handoff-checkpoint`, except that a release this
+request runs does its work up to the releasing command first.
 
 ### Step 2: Decide, then checkpoint
 

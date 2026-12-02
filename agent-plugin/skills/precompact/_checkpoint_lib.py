@@ -202,8 +202,8 @@ def commit_directive(*, memory: bool = False) -> str:
         " When the request called for a release, the release commit is that "
         "commit: run the release, and commit beforehand only those of these "
         "changes it would not take. If the release fails and you are not "
-        "retrying it now, run `checkpoint.py` again with `without-commit` and the "
-        "release as an item in `todo`."
+        "retrying it now, run `checkpoint.py` again with `without-commit`, `task` "
+        "for the state as it now is and the release as an item in `todo`."
     )
     return _printf_lines(sentence)
 
