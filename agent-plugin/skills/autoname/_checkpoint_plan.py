@@ -74,9 +74,9 @@ def read_strict(field: str, path: Path) -> str:
 
 
 def read_lenient(field: str, path: Path) -> str:
-    """Return path's text for the body test, undecodable bytes replaced.
+    """Return path's text for the entry cap, undecodable bytes replaced.
 
-    Only whether it has a body is asked, which a stray byte does not change.
+    Only how long its items run is asked, which a stray byte does not change.
     """
     try:
         return path.read_text(encoding="utf-8", errors="replace")

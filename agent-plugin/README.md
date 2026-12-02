@@ -39,6 +39,18 @@ session.
   the commit carries the memory pointer. The `/clear` or `/compact` line comes
   only after that commit, so type it when it is shown.
 
+The four skills:
+
+| skill | use it |
+|---|---|
+| `handoff` | before a `/clear` |
+| `precompact` | before a `/compact` |
+| `autoname` | to decide a session title; the user runs `/rename` with it |
+| `pending` | to list the open decisions and remaining todos already loaded |
+
+Vibe types a skill as `/autodrive_handoff:<skill>` (the manifest name with `-`
+turned to `_`), agy as `/autodrive-handoff:<skill>`.
+
 ## Mistral Vibe
 
 ### Install
@@ -81,18 +93,6 @@ Vibe has no native memory system. gitlore installs natively under Vibe, its
 `scripts/vibe/install.sh` run in each repository that uses it, since it also
 wires that repository's `AGENTS.md` memory-store block and hooks (see its own
 README).
-
-### Skills
-
-Vibe registers a skill as `{namespace}:{name}`, the namespace being the manifest
-name with `-` turned to `_`.
-
-| skill | use it |
-|---|---|
-| `/autodrive_handoff:handoff` | before a `/clear` |
-| `/autodrive_handoff:precompact` | before a `/compact` |
-| `/autodrive_handoff:autoname` | to decide a session title — the user runs `/rename` with it |
-| `/autodrive_handoff:pending` | to list the open decisions and remaining todos already loaded |
 
 ## agy
 
@@ -137,17 +137,6 @@ there. The `gitlore-commit` helper is not on PATH, so the skill runs it by path,
 from the gitlore plugin's `bin/`. The memory commit may need to run outside
 agy's terminal sandbox: in the live test `.git` was read-only inside it, and the
 approved commit succeeded when the agent repeated it outside.
-
-### Skills
-
-agy registers a skill as `{manifest name}:{name}`.
-
-| skill | use it |
-|---|---|
-| `/autodrive-handoff:handoff` | before a `/clear` |
-| `/autodrive-handoff:precompact` | before a `/compact` |
-| `/autodrive-handoff:autoname` | to decide a session title — the user runs `/rename` with it |
-| `/autodrive-handoff:pending` | to list the open decisions and remaining todos already loaded |
 
 ## One project, both hosts
 

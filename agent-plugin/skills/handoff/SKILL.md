@@ -111,16 +111,12 @@ follows it. Prose. Not a recap.>
 - **No commit or push status here either**, and no item saying "commit the
   work" or "push the branch". A release still owed is an item, except one this
   request runs.
-- **At most 800 characters per item, one paragraph.** The checkpoint rejects a
-  `TODO.md` holding a top-level item over that, whitespace collapsed, counting
-  the items already in the file; text after an item, up to the next item or
-  `##` heading, counts toward it. Move an entry's detail whole into a new
-  `plans/` file and leave the item as a pointer to it; split an item only when
-  it holds several; trim only verbiage.
+- **At most 800 characters per item, one paragraph**, items already in the
+  file included; longer detail goes in a `plans/` file the item points at. The
+  checkpoint rejects a longer one.
 - Durable lessons go to memory, not to `## Open decisions`.
 - A `TODO.md` that is already there in another shape keeps its shape: add to it
   and drop from it with `edit` rather than rewriting it into this template.
-  It is still held to the 800-character cap.
 
 Neither file takes a `#` heading or extra sections.
 

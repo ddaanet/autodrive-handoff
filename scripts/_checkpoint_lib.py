@@ -113,19 +113,11 @@ def commit_directive(*, memory: bool = False) -> str:
     A request that calls for a release makes the release commit this commit, and
     a failed release is recorded by running the checkpoint again.
     """
-    if memory:
-        sentence = (
-            "Once everything above is done, make the commit the request called for, "
-            "including any change to `TASK.md` and `TODO.md` and the memory gitlink "
-            "`gitlore:commit` staged."
-        )
-    else:
-        sentence = (
-            "Once everything above is done, make the commit the request called for, "
-            "including any change to `TASK.md` and `TODO.md`."
-        )
-    sentence += (
-        " When the request called for a release, the release commit is that "
+    staged = " and the memory gitlink `gitlore:commit` staged" if memory else ""
+    sentence = (
+        "Once everything above is done, make the commit the request called for, "
+        f"including any change to `TASK.md` and `TODO.md`{staged}. When the "
+        "request called for a release, the release commit is that "
         "commit: run the release, and commit beforehand only those of these "
         "changes it would not take. If the release fails and you are not "
         "retrying it now, run `handoff-checkpoint` again with `without-commit`, "

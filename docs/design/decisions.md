@@ -269,24 +269,15 @@ the checkpoint, as the commit act the checkpoint prints: after it so it
 carries the two files the checkpoint wrote, and before the arming
 instruction so the transition is released only once it has landed.
 
-**No lag at the tag.** The plugin ships two manifests for the same plugin, the
-Claude manifest (`.claude-plugin/plugin.json`) and the port manifest
-(`agent-plugin/plugin.json`, for Vibe and agy), with different inventories. A
-tag carrying a port manifest one release behind loses which tag every port
-skill copy shipped under. My human partner: "no lag by one, that's nonsense", and "vibe and
-claude plugins are interdependant but separate": separate manifests and
-release acts (tag + GH release + marketplace bump for the Claude surface only;
-the port tree has no marketplace entry), one version at the tag.
-
-The release bumps both manifests: the committed `release.manifests` lists
-`agent-plugin/plugin.json`, and the toolkit's `release` writes the new version
-into it and `.claude-plugin/plugin.json` in the one commit it tags, refusing
-beforehand a listed manifest that differs (`plugin-dev/manual/release-manifests.md`).
-`check-versions` (uncached, in `precommit`) requires equality, so a hand edit
-of one manifest is refused at the commit that makes it, not only at release
-time. Rejected: a hook in the toolkit that bumps the port manifest (a change to
-a vendored toolkit for one consumer), and a port bump commit before the
-release, which tagged mismatched manifests on a wrong tier and needed a
-tolerance band in the gate. The gate stays the enforcement point, not a guard
-hook: the toolkit's `version-guard.sh` guards the Claude manifest and is
-Claude-only, and the port leaves `pre_tool`/`post_tool` unused.
+**No lag at the tag.** The plugin ships two manifests, the Claude one and the
+port's (`agent-plugin/plugin.json`), with different inventories. A tag carrying
+a port manifest one release behind loses which tag every port skill copy
+shipped under. My human partner: "no lag by one, that's nonsense", and "vibe
+and claude plugins are interdependant but separate": separate manifests and
+release acts, one version at the tag. The mechanism, and why the gate and not a
+guard hook enforces it, is in
+[the port surface and the coupled version](release-infrastructure.md#the-port-surface-and-the-coupled-version).
+Rejected: a hook in the toolkit that bumps the port manifest (a change to a
+vendored toolkit for one consumer), and a port bump commit before the release,
+which tagged mismatched manifests on a wrong tier and needed a tolerance band
+in the gate.

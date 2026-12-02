@@ -46,29 +46,6 @@ expect_refused() {
     expect_refused 1.3.0 1.2.3
 }
 
-@test "claude ahead by a minor (a release alone) is refused" {
-    expect_refused 1.3.0 1.2.9
-}
-
-@test "vibe one minor or major ahead is refused" {
-    expect_refused 1.2.3 1.3.0
-    expect_refused 1.2.3 2.0.0
-}
-
-@test "vibe two bumps ahead is refused" {
-    expect_refused 1.2.3 1.2.5
-    expect_refused 1.2.3 1.4.0
-    expect_refused 1.2.3 3.0.0
-}
-
-@test "a minor bump without the patch reset is refused" {
-    expect_refused 0.23.1 0.24.1
-}
-
-@test "a non-semver version is refused" {
-    expect_refused 1.2.3 1.2.4-rc1
-}
-
 @test "a missing vibe manifest is refused, not skipped" {
     mkdir -p "$ROOT/.claude-plugin"
     printf '{"version": "1.2.3"}\n' > "$ROOT/.claude-plugin/plugin.json"

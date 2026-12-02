@@ -14,20 +14,20 @@ except when context does not hold the current list (steps 1 and 2).
 
 ## Protocol
 
-1. Find the task state already in context: the `TASK.md`/`TODO.md` content
-   in the rules or read at the session's first prompt, or any checkpoint
-   output since. Content of `TODO.md` in the rules is what the file held when
-   the turn began. It needs no file read as long as it is the whole list and
-   nothing has changed the list in this turn; otherwise read `TODO.md` at the
-   project root and list from it.
-2. When the rules do not hold the content of `TODO.md` (a literal
-   `@[...](TODO.md)` line is not its content), read the file at the project
-   root and take the open decisions and remaining items from it if the
-   first-prompt read is missing (an older session, a repo without the loader
-   line yet), if the lists were edited after that read, or after a `/compact`
-   (the compacted summary tells the next turn to re-read `TASK.md` and
-   `TODO.md`). An absent file lists nothing. Otherwise what context holds is
-   current however short it looks.
+1. Find the list in context: the `TASK.md`/`TODO.md` content in the rules or
+   read at the session's first prompt, or any checkpoint output since.
+2. Read `TODO.md` at the project root instead, and take the open decisions and
+   remaining items from it, when any of these holds:
+   - context holds no content of `TODO.md` (a literal `@[...](TODO.md)` line
+     is not content), or not the whole list;
+   - the list was edited after it was loaded (rules content loads at the start
+     of each turn, a first-prompt read once);
+   - the list came from a first-prompt read and a `/compact` has run since
+     (the compacted summary tells the next turn to re-read `TASK.md` and
+     `TODO.md`).
+
+   An absent file lists nothing. Otherwise context is current however short it
+   looks.
 3. List the open decisions and remaining items, grouped as they appear
    ("Open decisions" / "Remaining"). Trim for brevity; do not re-derive
    or editorialize beyond that.

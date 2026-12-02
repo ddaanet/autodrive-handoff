@@ -37,11 +37,10 @@ ATX_HEADING = re.compile(r" {0,3}#{1,6}(\s.*)?")
 
 
 class _Item(NamedTuple):
-    """A top-level item of TODO.md: its line range and its section kind."""
+    """A top-level item of TODO.md: its line range."""
 
     start: int
     end: int
-    decision: bool
 
 
 def _todo_items(lines: list[str]) -> list[_Item]:
@@ -53,7 +52,6 @@ def _todo_items(lines: list[str]) -> list[_Item]:
     or a section: they extend the item they sit in.
     """
     items: list[_Item] = []
-    decision = False
     current = False
     fence = ""
     for n, line in enumerate(lines):
@@ -63,12 +61,10 @@ def _todo_items(lines: list[str]) -> list[_Item]:
         elif m := _FENCE.match(line):
             fence = m.group(1)
         elif _SECTION_HEADING.match(line):
-            heading = line[2:].strip().rstrip(":").strip().lower()
-            decision = heading == "open decisions"
             current = False
             continue
         elif _ITEM_MARKER.match(line):
-            items.append(_Item(n, n + 1, decision))
+            items.append(_Item(n, n + 1))
             current = True
             continue
         if current and line.strip():
@@ -81,9 +77,8 @@ def over_cap_todo_items(body: str, limit: int) -> list[tuple[int, str, int]]:
 
     Each is (the 1-based line number of its marker in `body`, its opening words
     as `_excerpt` cuts them, its length). An item is as `_todo_items` delimits
-    it, the boundary the frame's cutting uses, trailing text included; its
-    length is that of its lines joined with every whitespace run collapsed to
-    one space, stripped.
+    it, trailing text included; its length is that of its lines joined with
+    every whitespace run collapsed to one space, stripped.
     """
     lines = body.split("\n")
     over: list[tuple[int, str, int]] = []
@@ -187,19 +182,11 @@ def commit_directive(*, memory: bool = False) -> str:
     A request that calls for a release makes the release commit this commit, and
     a failed release is recorded by running the checkpoint again.
     """
-    if memory:
-        sentence = (
-            "Once everything above is done, make the commit the request called for, "
-            "including any change to `TASK.md` and `TODO.md` and the memory gitlink "
-            "`gitlore:commit` staged."
-        )
-    else:
-        sentence = (
-            "Once everything above is done, make the commit the request called for, "
-            "including any change to `TASK.md` and `TODO.md`."
-        )
-    sentence += (
-        " When the request called for a release, the release commit is that "
+    staged = " and the memory gitlink `gitlore:commit` staged" if memory else ""
+    sentence = (
+        "Once everything above is done, make the commit the request called for, "
+        f"including any change to `TASK.md` and `TODO.md`{staged}. When the "
+        "request called for a release, the release commit is that "
         "commit: run the release, and commit beforehand only those of these "
         "changes it would not take. If the release fails and you are not "
         "retrying it now, run `checkpoint.py` again with `without-commit`, `task` "
