@@ -21,8 +21,8 @@ class FilePlan(NamedTuple):
     """What one half will do to its file, resolved before anything is written.
 
     A NamedTuple, like Transition beside it, so the record itself is frozen.
-    `none` leaves the file as it is; a kept TODO.md is still read, for the entry
-    cap (FR14).
+    `none` leaves the file as it is; a kept TODO.md is still read, for the body
+    test and the entry cap (FR14).
     """
 
     act: Literal["write", "remove", "none"]

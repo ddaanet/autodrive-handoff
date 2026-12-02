@@ -28,11 +28,12 @@ condition:
    `gitlore:commit` staged, so the commit carries the pointer too. It then
    covers a request that releases: the release commit is that commit, so the
    agent runs the release and commits beforehand only what the release would
-   not take; if the release fails, or never runs because a step above, such as
-   the memory commit, failed or was declined, and is not retried now, it runs
+   not take; if the release fails or never runs, and is not retried now, it runs
    the checkpoint again under `without-commit`, with `task` for the state as it
    now is and the release as a `todo` item, driving no transition (the ports,
-   which drive none, omit that clause);
+   which drive none, omit that clause). Memory is still dirty when its commit
+   failed or was declined, so that run prints the memory directive again: the
+   act says to count it as done, so the parts waiting on it go ahead;
 4. the arming instruction, when the sentinel is held — run
    `handoff-approved`;
 5. the closing line, when it is not — an instruction to end the reply on one

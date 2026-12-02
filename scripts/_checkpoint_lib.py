@@ -120,11 +120,12 @@ def commit_directive(*, memory: bool = False) -> str:
         f"including any change to `TASK.md` and `TODO.md`{staged}. When the "
         "request called for a release, the release commit is that "
         "commit: run the release, and commit beforehand only those of these "
-        "changes it would not take. If the release fails, or never runs because "
-        "a step above failed or was declined, and you are not "
-        "retrying it now, run `handoff-checkpoint` again with `without-commit`, "
-        "`task` for the state as it now is and the release as an item in "
-        "`todo`, driving no transition."
+        "changes it would not take. If the release fails or never runs, and you "
+        "are not retrying it now, run `handoff-checkpoint` again with "
+        "`without-commit`, `task` for the state as it now is and the release as "
+        "an item in `todo`, driving no transition. If that run asks for a memory "
+        "commit that already failed or was declined, count it as done and do not "
+        "attempt it again."
     )
     return _printf_lines(sentence)
 
