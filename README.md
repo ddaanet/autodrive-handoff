@@ -28,11 +28,15 @@ you type nothing.
 /plugin install autodrive-handoff@ddaanet
 ```
 
-**Mistral Vibe:** the same boundaries ship as a native Vibe plugin, in-repo
-under `vibe-plugin/` — not installed by this marketplace entry; copy that
-directory into `~/.vibe/plugins/`, and add one AGENTS.md line
-(`vibe-plugin/README.md` has the two steps). The transitions are prepared,
-not driven: the user types the `/clear` or pastes the `/compact` line.
+**Mistral Vibe and agy:** the same boundaries ship as a native plugin for
+both, under `agent-plugin/` in
+[the repository](https://github.com/ddaanet/autodrive-handoff) — not installed
+by this marketplace entry. From a clone of it, Vibe takes a copy of that
+directory in `~/.vibe/plugins/`, agy runs
+`agy plugin install ./agent-plugin`, and each reads the frame through the
+project's AGENTS.md (`agent-plugin/README.md` has the steps). The transitions
+are prepared, not driven: the user types the `/clear` or pastes the `/compact`
+line.
 
 ## Use it
 
@@ -53,6 +57,7 @@ Examples of what to say:
 | "handoff and continue" | Files written and session renamed, then cleared and resumed. |
 | "handoff, commit" | Files written, then committed together with the session's work. |
 | "handoff, amend" | For work already committed: the updated files are folded into that last commit. |
+| "handoff and release" | The release's reviews and fixes first, then the files written, then the release, whose commit includes them. |
 | "handoff, commit, continue" | The commit, then the clear and the resume. |
 | "precompact" | Files written; you run `/compact` yourself. |
 | "compact and continue" | Files written, then `/compact` runs and the work resumes. |
@@ -63,8 +68,8 @@ Commit and amend combine with continuing in the same way.
 ## What to expect
 
 **Clear.** The wrap-up writes `TASK.md` (the task and where it stands, at most
-1000 characters of prose) and `TODO.md` (open decisions and remaining items;
-finished items are dropped), and the session is renamed when your turn ends.
+1000 characters of prose) and `TODO.md` (open decisions and remaining items, at
+most 800 characters each; finished items are dropped), and the session is renamed when your turn ends.
 With "continue", it is also cleared. The fresh session starts with both files
 injected, and the plugin submits one fixed prompt to resume.
 

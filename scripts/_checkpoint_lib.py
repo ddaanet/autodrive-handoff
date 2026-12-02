@@ -110,18 +110,23 @@ def commit_directive(*, memory: bool = False) -> str:
     or a fresh commit, and the checkpoint does not know which. Names the two
     files because nothing has staged what this call did to them. With `memory`
     owed, the act also names the memory gitlink that `gitlore:commit` staged.
+    A request that calls for a release makes the release commit this commit, and
+    a release that failed or never ran is recorded by running the checkpoint
+    again.
     """
-    if memory:
-        sentence = (
-            "Once everything above is done, make the commit the request called for, "
-            "including any change to `TASK.md` and `TODO.md` and the memory gitlink "
-            "`gitlore:commit` staged."
-        )
-    else:
-        sentence = (
-            "Once everything above is done, make the commit the request called for, "
-            "including any change to `TASK.md` and `TODO.md`."
-        )
+    staged = " and the memory gitlink `gitlore:commit` staged" if memory else ""
+    sentence = (
+        "Once everything above is done, make the commit the request called for, "
+        f"including any change to `TASK.md` and `TODO.md`{staged}. When the "
+        "request called for a release, the release commit is that "
+        "commit: run the release, and commit beforehand only those of these "
+        "changes it would not take. If the release fails or never runs, and you "
+        "are not retrying it now, run `handoff-checkpoint` again with "
+        "`without-commit`, `task` for the state as it now is and the release as "
+        "an item in `todo`, driving no transition. If that run asks for a memory "
+        "commit that already failed or was declined, count it as done and do not "
+        "attempt it again."
+    )
     return _printf_lines(sentence)
 
 
@@ -320,6 +325,38 @@ def _todo_items(lines: list[str]) -> list[_Item]:
         if current and line.strip():
             items[-1] = items[-1]._replace(end=n + 1)
     return items
+
+
+def over_cap_todo_items(body: str, limit: int) -> list[tuple[int, str, int]]:
+    """Return the top-level items of `body` longer than `limit`, in file order.
+
+    Each is (the 1-based line number of its marker in `body`, its opening words
+    as `_excerpt` cuts them, its length). An item is as `_todo_items` delimits
+    it, the boundary the frame's cutting uses, trailing text included; its
+    length is that of its lines joined with every whitespace run collapsed to
+    one space, stripped.
+    """
+    lines = body.split("\n")
+    over: list[tuple[int, str, int]] = []
+    for item in _todo_items(lines):
+        text = " ".join("\n".join(lines[item.start : item.end]).split())
+        if len(text) > limit:
+            over.append((item.start + 1, _excerpt(text), len(text)))
+    return over
+
+
+def _excerpt(text: str) -> str:
+    """Return an item's opening words, its list marker stripped.
+
+    They are cut at a word boundary to at most 40 characters, with an ellipsis
+    when cut.
+    """
+    marker = _ITEM_MARKER.match(text)
+    words = text[marker.end() :] if marker else text
+    if len(words) <= 40:
+        return words
+    head = words[:41].rsplit(" ", 1)[0] if " " in words[:41] else words[:40]
+    return head.rstrip() + "…"
 
 
 # A code fence's opening line: its run of backticks or tildes.

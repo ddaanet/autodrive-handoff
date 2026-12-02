@@ -16,7 +16,8 @@ itself, and the prompt that resumes the work on the far side.
 
 If durable learnings surfaced this session, write them to auto-memory now.
 Skip if nothing durable surfaced — do not force. These writes are the only
-tool calls allowed before `handoff-checkpoint`.
+tool calls allowed before `handoff-checkpoint`, except that a release this
+request runs does its work up to the releasing command first.
 
 ### Step 2: Decide, then checkpoint
 
@@ -40,8 +41,11 @@ stops at the compaction. It is `true` only alongside a driven transition.
 **Does the ask imply a commit?** Two answers of equal weight:
 **`with-commit`** — the request this call serves implies a commit, a test
 of interpretation rather than of keywords — and **`without-commit`** — it
-does not. The ask stops at the transition: a commit named on the far side
-of it is not evidence of `with-commit`.
+does not. A release this request runs implies a commit ("precompact and
+release"): run the checkpoint after the release's reviews and fixes, right
+before the command that releases, with both files written for the state after
+it succeeds. The ask stops at the transition: a commit or release named on the
+far side of it is not evidence of `with-commit`.
 
 Then decide the content:
 
@@ -102,7 +106,10 @@ what follows it. Prose. Not a recap.>
   been raised. A listed decision blocks nothing either: work that can proceed
   without the answer is listed as work.
 - **No commit or push status here either**, and no item saying "commit the work" or "push
-  the branch". A release still owed is an item.
+  the branch". A release still owed is an item, except one this request runs.
+- **At most 800 characters per item, one paragraph**, items already in the
+  file included; longer detail goes in a `plans/` file the item points at. The
+  checkpoint rejects a longer one.
 - Durable lessons go to memory, not to `## Open decisions`.
 - A `TODO.md` that is already there in another shape keeps its shape: add to it
   and drop from it with `edit` rather than rewriting it into this template.

@@ -98,6 +98,7 @@ def main() -> int:
                 planning.plan_task(root, *task_fields),
                 planning.plan_todo(root, *todo_fields),
             ]
+            validation.validate_todo_entries(planning.body_after(plans[1]))
             # Only under handoff: a compaction's summary still carries the
             # conversation, so an empty frame leaves the continuation something.
             if skill == "handoff" and continuation:
