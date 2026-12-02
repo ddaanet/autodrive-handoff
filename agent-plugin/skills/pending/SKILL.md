@@ -10,15 +10,16 @@ and `## Remaining` sections of the task frame. The frame is in context in one
 of two ways: the project's AGENTS.md includes `TASK.md` and `TODO.md` in the
 rules, or the session read both at its first prompt. Make **no tool calls**
 — this is a read of what is already in context, not of the files on disk —
-except when a first-prompt read did not happen or the lists moved since
-(step 2).
+except when context does not hold the current list (steps 1 and 2).
 
 ## Protocol
 
 1. Find the task state already in context: the `TASK.md`/`TODO.md` content
    in the rules or read at the session's first prompt, or any checkpoint
-   output since. Content included in the rules is always current, also after
-   an edit or a `/compact`: no file read.
+   output since. Content of `TODO.md` in the rules is what the file held when
+   the turn began. It needs no file read as long as it is the whole list and
+   nothing has changed the list in this turn; otherwise read `TODO.md` at the
+   project root and list from it.
 2. When the rules do not hold the content of `TODO.md` (a literal
    `@[...](TODO.md)` line is not its content), read the file at the project
    root and take the open decisions and remaining items from it if the
@@ -35,10 +36,8 @@ except when a first-prompt read did not happen or the lists moved since
 
 ## Anti-patterns
 
-- Reading `TASK.md` or `TODO.md` to double-check what the rules or the first
-  prompt's read already delivered whole. The point is a zero-cost report of
-  what is already loaded; a stale answer here is corrected by editing
-  `TODO.md` directly (open decisions, remaining items) or at the next
-  checkpoint (the current task), not by a file read now.
+- Reading `TASK.md` or `TODO.md` to double-check a list that steps 1 and 2
+  take from context. The point is a zero-cost report of what is already
+  loaded.
 - Treating this as a task-management action. It reports only — it never
   edits `TASK.md`, `TODO.md`, or memory.

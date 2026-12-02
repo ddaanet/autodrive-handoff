@@ -9,13 +9,15 @@ session.
 
 ## What the hosts share
 
-- **No driven transitions.** Nothing here can type `/clear`. Vibe's hook
-  surface (`post_agent`/`pre_tool`/`post_tool`) has no SessionStart and no
-  Stop, and agy's SessionStart did not fire on `/compact`, so the mod, the
-  sentinel in `.claude/autodrive`, the write guard and the hold predicate have
-  no counterpart, and the payload carries no transition flag (`clear`,
-  `compact`, `continue`). The skills' closing lines name the command for the
-  user instead.
+- **No driven transitions.** Nothing here can type `/clear`. Vibe parses a
+  plugin's hooks but never runs them, and its hook surface
+  (`post_agent`/`pre_tool`/`post_tool`) has no SessionStart, Stop or
+  PreCompact. Under agy a `/compact` injected by a hook arrives as literal
+  text, and no way to submit a prompt into the running TUI was found. So the
+  mod, the sentinel in `.claude/autodrive`, the write guard and the hold
+  predicate have no counterpart, and the payload carries no transition flag
+  (`clear`, `compact`, `continue`). The skills' closing lines name the command
+  for the user instead.
 - **The frame comes through AGENTS.md.** Both hosts read it and neither reads
   CLAUDE.md. The lines differ per host, below.
 - **One manifest, one write path.** `checkpoint.py` and its three modules
@@ -35,7 +37,10 @@ session.
   dirty, the boundary's memory directive sends the agent to `gitlore:commit`,
   which shows you a summary and commits on your approval; under with-commit
   the commit carries the memory pointer. The `/clear` or `/compact` line comes
-  only after that commit, so type it when it is shown.
+  only after that commit, so type it when it is shown. Where gitlore's helper
+  commands are not found, the agent tells you the memory changes stay
+  uncommitted and goes on to the commit you asked for, without the memory
+  pointer, and to that line.
 
 ## Mistral Vibe
 
@@ -120,8 +125,9 @@ its own:
 
 agy expands each include into the rules every turn, so the fresh session
 after a `/clear` has the frame with nothing for the agent to do, and an edit
-on disk shows in the next turn. Each rule file is limited to 24,000 bytes
-after includes.
+on disk shows in the next turn. Two documented limits can cut the frame: a
+rule file is truncated at 24,000 bytes after includes, and when all rules
+together pass 20,000 tokens the largest files are demoted to pointers.
 
 An include whose file is absent stays in the prompt as the literal
 `@[...](...)` text, with no error. After a handoff with nothing to carry,
@@ -132,8 +138,9 @@ that line means no file exists, not a failed read.
 agy reads no CLAUDE.md. gitlore's skills surface under their exact names, but
 the bare `gitlore-*` helpers they call live in the plugin's `bin/`, which was not
 found on PATH under agy, so `gitlore:commit` is not expected to complete there.
-Do the memory commits from a host where gitlore's helpers run, such as Claude
-Code.
+The memory changes then stay uncommitted in the memory store, and the boundary
+goes on without them. Commit them from a host where gitlore's helpers run, such
+as Claude Code.
 
 ### Skills
 

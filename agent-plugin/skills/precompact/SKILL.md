@@ -144,6 +144,12 @@ part in the order printed; each one waits for everything above it. The
 checkpoint owns the decision — do not re-derive or verify it. A non-zero
 exit names the offending field on stderr: fix the payload and retry.
 
+When `gitlore:commit` cannot complete because its helper command is not
+found, tell the user the memory changes stay uncommitted and go on to the
+next part; never commit inside the memory store by hand. A commit act that
+names the memory gitlink then goes without it. This covers only a missing
+helper: a summary awaiting approval still ends the turn.
+
 A `root` error means nothing was written: the cwd was not a project root —
 run the call again from the project root.
 

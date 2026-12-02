@@ -5,13 +5,13 @@ tree, `agent-plugin/`, and what could not cross. The port is mechanism-shaped
 by the portability findings (`memory/vibe-plugin-portability.md`, verified
 against mistral-vibe 3.0.1, and the agy platform findings,
 `plans/reports/2026-12-01-agy-platform-findings.md`): neither host has a
-SessionStart hook that runs at the moments the frame is needed, and Vibe's
-Claude-format adapter refuses executable scripts, so the mod cannot run in any
-form. The tree is a separate one: four skills, one write path, and a frame
-carrier in the consumer's AGENTS.md that differs per host. Neither host can
-execute a prompt or drive a transition: `/clear`, `/compact` and a
-continuation cannot be typed by the plugin, so the mechanics are the simple
-ones.
+SessionStart hook that runs at the moments the frame is needed. The mod cannot
+run in any form: Vibe's Claude-format adapter refuses executable scripts, and
+agy has no module surface. The tree is a separate one: four skills, one write
+path, and a frame carrier in the consumer's AGENTS.md that differs per host.
+Neither host can execute a prompt or drive a transition: `/clear`, `/compact`
+and a continuation cannot be typed by the plugin, so the mechanics are the
+simple ones.
 
 ## What both hosts share
 
@@ -45,15 +45,16 @@ The consequences, kept together so the shape reads in one place:
   frame from context under either carrier.
 - **No sentinel, no lock, no hold, no `handoff-approved`, no write guard.**
   Each dropped piece lacked its carrier for a structural reason, not because
-  hooks are out of scope: Vibe's `pre_tool`/`post_tool` hooks are real
-  surface, in scope where a particular need is — [the decisions
+  hooks are out of scope: Vibe's `pre_tool`/`post_tool` hooks, which run from
+  a project's or user's `.vibe/hooks.toml`, and agy's PreToolUse and Stop are
+  real surface, in scope where a particular need is — [the decisions
   ledger](decisions.md) documents why a version guard is not one.
   There is no competing take to lock against and nothing to arm; a call's
   root is the cwd, guarded by a run-from-the-project-root check inside the
   checkpoint. A direct edit to `TASK.md`/`TODO.md` is a plain file write, as
   under Claude those files always were (NFR1). The hold has nothing to guard:
   under Claude it keeps commands that fire at the turn's end from running over
-  a pending memory approval, and here nothing fires at the turn's end.
+  a pending memory approval, and here the port runs nothing at the turn's end.
   What is left is the order the user is shown things, and the printed order
   settles it: the memory directive first, the commit act and the closing line
   after it, each opening "Once everything above is done". `gitlore:commit`
@@ -68,7 +69,11 @@ The consequences, kept together so the shape reads in one place:
   gitlink `gitlore:commit` staged, so the parent commit carries the pointer. A
   mounted `gitlore-memory` submodule is taken to mean the repo uses gitlore:
   the checkpoint does not detect an install without it. Whether the commit
-  completes depends on the host, below.
+  completes depends on the host, below. When a gitlore helper command is not
+  found, the boundary skills have the agent say that the memory changes stay
+  uncommitted and go on to the next part, the commit act without the gitlink;
+  it never commits inside the memory store by hand. A summary awaiting
+  approval still ends the turn.
 
 ## Where the copies live
 
@@ -109,10 +114,12 @@ validation when its file was missing. A direction on the user's own
 
 ## Mistral Vibe
 
-- **Frame carrier: a read line.** Vibe has no hook that runs, so one
-  AGENTS.md line tells the agent to read both files before the first prompt.
-  Vibe splices AGENTS.md verbatim. A headless run in an untrusted folder
-  ignores AGENTS.md, so the line is skipped without a word.
+- **Frame carrier: a read line.** A plugin's hooks are parsed but never run,
+  and Vibe's hook surface is `post_agent`/`pre_tool`/`post_tool` only, with no
+  SessionStart, Stop or PreCompact. So one AGENTS.md line tells the agent to
+  read both files before the first prompt. Vibe splices AGENTS.md verbatim. A
+  headless run in an untrusted folder ignores AGENTS.md, so the line is skipped
+  without a word.
 - **Install** is copy-plus-one-config-step, in `agent-plugin/README.md`; the
   skills register as `autodrive_handoff:<name>`.
 - **gitlore installs natively** (from 0.14.0, at `~/.vibe/plugins/gitlore`, a
@@ -139,37 +146,42 @@ validation when its file was missing. A direction on the user's own
 
 - **Frame carrier: two includes.** `@[Task frame](TASK.md)` and `@[Todo
   list](TODO.md)` in the project's `AGENTS.md`, each a paragraph of its own,
-  inline both files into the rules every turn. The agent has nothing to do,
-  and the content is current after an edit on disk, after `/clear` and after
-  `/compact`. An include whose target is absent stays in the prompt as the
-  literal `@[...](...)` text, with no error. Vibe shows the same literal even
-  when the file exists, so `pending` takes it as content missing from the
-  rules, never as an absent file. Each rule file is limited to
-  24,000 bytes after includes (documented).
+  inline both files into the rules every turn. The agent has nothing to do, and
+  the content is current after `/clear` and `/compact`, and from the next turn
+  after an edit on disk. An include whose target is absent stays in the prompt
+  as the literal `@[...](...)` text, with no error. Vibe shows the same literal
+  even when the file exists, so `pending` takes it as content missing from the
+  rules, never as an absent file. Two documented limits can cut the frame: a
+  rule file is truncated at 24,000 bytes after includes, and above a
+  20,000-token aggregate the largest are demoted to pointers. `pending` reads
+  `TODO.md` when the rules do not hold the whole list.
 - **Why includes and not a hook.** agy's SessionStart hook did not fire on
   `/compact`, so a hook would drop the frame at every compaction. The
   includes survive it, being system prompt rather than history.
+- **Why nothing drives a transition.** A `/compact` injected by a hook arrives
+  as literal text, and no way to submit a prompt into the running TUI was
+  found.
 - **Install** is `agy plugin install ./agent-plugin`; the same command is the
   update. The skills register as `autodrive-handoff:<name>`.
 - **gitlore.** Its skills surface under agy under their exact names, but the
-  bare `gitlore-*` helpers they call live in the plugin's `bin/`, which was
-  not found on PATH, so `gitlore:commit` is not expected to complete there.
-  The README sends the user to commit memory from a host where the helpers
-  run, such as Claude Code.
-- **Verification, live, 2026-12-02**, interactive agy 1.5.21 (Linux), a
-  scratch repo with the tree copied to `.agents/plugins/autodrive-handoff/`:
-  both includes in the rules at startup, current after an on-disk edit and
-  after an interactive `/clear`; `autodrive-handoff:handoff` read `SKILL.md`
-  by absolute path, ran `checkpoint.py` from that directory and ended on the
-  `/clear` then `/rename <title>` line, which titled the fresh conversation
-  when typed; `autodrive-handoff:precompact`'s `/compact <direction>` line,
-  pasted, compacted the conversation and agy answered from the two files on
-  disk; `autodrive-handoff:pending` listed the right items. In an isolated
-  HOME, `agy plugin install ./agent-plugin` installed 4 skills to
+  bare `gitlore-*` helpers they call live in the plugin's `bin/`, which was not
+  found on PATH, so `gitlore:commit` is not expected to complete there. The
+  boundary then goes on with the memory uncommitted, and the README sends the
+  user to commit it from a host where the helpers run, such as Claude Code.
+- **Verification, live, 2026-12-02**, interactive agy 1.5.21 (Linux), a scratch
+  repo with the tree copied to `.agents/plugins/autodrive-handoff/`: both
+  includes in the rules at startup, current after an on-disk edit and after an
+  interactive `/clear`; `autodrive-handoff:handoff` read `SKILL.md` by absolute
+  path, ran `checkpoint.py` from that directory and ended on the `/clear` then
+  `/rename <title>` line, which titled the fresh conversation when typed;
+  `autodrive-handoff:precompact`'s `/compact <direction>` line, pasted,
+  compacted the conversation and agy answered from the two files on disk;
+  `autodrive-handoff:pending` listed the right items. In an isolated HOME, `agy
+  plugin install ./agent-plugin` installed 4 skills to
   `~/.gemini/config/plugins/autodrive-handoff`, and a second run replaced the
   installation and dropped stale files. Live, 2026-12-01: the absent-include
   literal, a 5.7 KB include inlined whole, and SessionStart not firing on
-  `/compact`. Source and docs only: the 24,000-byte limit.
+  `/compact`. Docs only: the 24,000-byte and 20,000-token limits.
 - **Not tested:** `autoname` live under agy; `gitlore:commit` end to end
   under agy; a live run from the installed location (the live run used the
   workspace copy). Detail: `plans/reports/2026-12-01-agy-platform-findings.md`.
